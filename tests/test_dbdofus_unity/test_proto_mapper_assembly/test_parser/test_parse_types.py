@@ -1,7 +1,6 @@
 from collections.abc import Callable
 from pathlib import Path
 
-from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import get_stripped_direct_body
 from DBDofusUnity.proto_mapper_assembly.parsers.dump_cs_parser import parse_types
 
 CODE = (
@@ -27,10 +26,48 @@ CODE = (
 
 
 class TestParseTypes:
-    def test_direct_body_preserves_fields_around_nested_types(self) -> None:
-        code = "class Parent { int first; class Nested { void M() {} } int last; } class Next {}"
-        assert get_stripped_direct_body(0, code) == " int first; class Nested {} int last; "
-        assert get_stripped_direct_body(0, "class Parent { class Nested {}") == ""
+    def test_nested_fields_keep_their_owning_type(self, dump_cs: Callable[[str], Path]) -> None:
+        code = """
+namespace <PrivateImplementationDetails>{66F8E3B4-D04C-4897-AA34-6EE877B1A301}
+{
+    public class Parent // TypeDefIndex: 1
+    {
+        public int first; // 0x10
+        public class Nested // TypeDefIndex: 2
+        {
+            public int child; // 0x10
+        }
+        public int last; // 0x14
+    }
+}
+"""
+        parent, nested = parse_types(str(dump_cs(code)))
+        assert parent.namespace is None
+        assert [field.field_name for field in parent.fields] == ["first", "last"]
+        assert nested.composed_name == "Parent.Nested"
+        assert [field.field_name for field in nested.fields] == ["child"]
+
+    def test_member_syntax_distinguishes_fields_from_event_accessors(
+        self, dump_cs: Callable[[str], Path]
+    ) -> None:
+        code = """
+namespace Example
+{
+    public class Container // TypeDefIndex: 1
+    {
+        private string label = "}";
+        protected internal bool enabled; // 0x18
+        public event Action Clicked { add; // 0x1234-0x1235
+            remove; // 0x1235-0x1236
+        }
+    }
+}
+"""
+        (container,) = parse_types(str(dump_cs(code)))
+        assert container.namespace == "Example"
+        assert [(field.field_name, field.normalized_type) for field in container.fields] == [
+            ("enabled", "bool")
+        ]
 
     def test_private_state_machine_keeps_message_field(self, dump_cs: Callable[[str], Path]) -> None:
         path = str(dump_cs(CODE))

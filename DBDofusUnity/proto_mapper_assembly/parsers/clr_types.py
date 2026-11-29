@@ -3,7 +3,11 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import (
     FieldTypeLeafKind,
     NumericKind,
 )
-from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import normalize_clr_type
+from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import (
+    extract_map_inner_types,
+    extract_repeated_inner_type,
+    normalize_clr_type,
+)
 
 SCALAR_TYPES: frozenset[str] = frozenset(
     {"byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double"}
@@ -82,3 +86,25 @@ def resolve_enum_type_name(
     if suffix in enum_names:
         return suffix
     return None
+
+
+def extract_enum_type_fields(
+    normalized_type: str,
+    enum_names: frozenset[str],
+) -> tuple[str | None, str | None]:
+    enum_type_name = resolve_enum_type_name(normalized_type, enum_names)
+    if enum_type_name is not None:
+        return None, enum_type_name
+    repeated_inner_type = extract_repeated_inner_type(normalized_type)
+    if repeated_inner_type is not None:
+        repeated_enum_name = resolve_enum_type_name(repeated_inner_type, enum_names)
+        if repeated_enum_name is not None:
+            return None, repeated_enum_name
+        return None, None
+    map_inner_types = extract_map_inner_types(normalized_type)
+    if map_inner_types is None:
+        return None, None
+    return (
+        resolve_enum_type_name(map_inner_types[0], enum_names),
+        resolve_enum_type_name(map_inner_types[1], enum_names),
+    )

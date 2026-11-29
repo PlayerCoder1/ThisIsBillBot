@@ -3,8 +3,7 @@ from dataclasses import dataclass
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessageField, DumpCSMessageProperty
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum
-from DBDofusUnity.proto_mapper_assembly.parsers._message_body_scan import _extract_enum_type_fields
-from DBDofusUnity.proto_mapper_assembly.parsers.clr_types import categorize_field
+from DBDofusUnity.proto_mapper_assembly.parsers.clr_types import categorize_field, extract_enum_type_fields
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,7 +132,7 @@ def _build_synthetic_oneof_field(
     decl_order: int,
     enum_names: frozenset[str],
 ) -> DumpCSMessageField:
-    enum_key_type, enum_value_type = _extract_enum_type_fields(property_entry.normalized_type, enum_names)
+    enum_key_type, enum_value_type = extract_enum_type_fields(property_entry.normalized_type, enum_names)
     return DumpCSMessageField(
         clr_type=property_entry.clr_type,
         normalized_type=property_entry.normalized_type,

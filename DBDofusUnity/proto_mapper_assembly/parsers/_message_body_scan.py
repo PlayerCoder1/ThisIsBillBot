@@ -1,45 +1,22 @@
 import re
 from dataclasses import dataclass
 
-from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessageField, DumpCSMessageProperty
-from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import (
-    extract_map_inner_types,
-    extract_repeated_inner_type,
-    normalize_clr_type,
-)
-from DBDofusUnity.proto_mapper_assembly.parsers.clr_types import categorize_field, resolve_enum_type_name
+from tree_sitter import Node
 
-FIELD_PATTERN = re.compile(
-    r"(?:public|private|protected)\s+(?:readonly\s+)?(.*?)\s+(\w+)\s*;\s*//\s*0x([0-9a-fA-F]+)",
-    re.MULTILINE,
+from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
+    DumpCSMessageField,
+    DumpCSMessageProperty,
 )
-_PROPERTY_MODIFIERS_PATTERN = r"(?:(?:override|virtual|abstract|new|sealed)\s+)*"
-_PROPERTY_TYPE_PATTERN = r"([^\n{]+?)"
-_PROPERTY_NAME_PATTERN = r"([\w:.]+)"
-_PROPERTY_ACCESSORS_PATTERN = r"(\{[^}]*\})"
-_PROPERTY_COMMENT_PATTERN = r"(?:\s*//\s*([^\n]*))?"
-PROPERTY_PATTERN = re.compile(
-    rf"public\s+(?!static\s)"
-    rf"{_PROPERTY_MODIFIERS_PATTERN}"
-    rf"{_PROPERTY_TYPE_PATTERN}\s+"
-    rf"{_PROPERTY_NAME_PATTERN}\s*"
-    rf"{_PROPERTY_ACCESSORS_PATTERN}"
-    rf"{_PROPERTY_COMMENT_PATTERN}",
-    re.MULTILINE,
-)
+from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import normalize_clr_type
+from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import modifiers, node_text
+from DBDofusUnity.proto_mapper_assembly.parsers._message_body_oneof import build_synthetic_oneof_fields
+from DBDofusUnity.proto_mapper_assembly.parsers._message_body_reconcile import ExcludedBooleanProperty, reconcile_message_body
+from DBDofusUnity.proto_mapper_assembly.parsers.clr_types import categorize_field, extract_enum_type_fields
+
+_OFFSET = re.compile(rb"//[ \t]*0x([0-9a-fA-F]+)")
 _ADDRESS_RANGE_PATTERN = re.compile(r"0x([0-9a-fA-F]+)-0x[0-9a-fA-F]+")
-CONST_INT_PATTERN = re.compile(
-    r"public\s+const\s+int\s+(\w+)\s*=\s*(\d+)\s*;",
-    re.MULTILINE,
-)
 _PROPERTY_INFRASTRUCTURE_TYPES: frozenset[str] = frozenset({"MessageDescriptor"})
 _FIELD_INFRASTRUCTURE_TYPES: frozenset[str] = frozenset({"UnknownFieldSet"})
-
-
-@dataclass(frozen=True, slots=True)
-class _ExcludedBooleanProperty:
-    property_name: str
-    position: int
 
 
 @dataclass(frozen=True)
@@ -48,124 +25,144 @@ class MessageBodyScanData:
     field_positions_by_name: dict[str, int]
     properties: list[DumpCSMessageProperty]
     property_positions_by_name: dict[str, int]
-    excluded_boolean_properties: list[_ExcludedBooleanProperty]
+    excluded_boolean_properties: list[ExcludedBooleanProperty]
     const_int_positions: list[int]
 
 
+def parse_message_body(
+    source: bytes,
+    body: Node,
+    enum_names: frozenset[str] = frozenset(),
+) -> tuple[list[DumpCSMessageField], list[DumpCSMessageProperty]]:
+    scan_data = scan_message_body(source, body, enum_names)
+    fields = scan_data.fields
+    properties = scan_data.properties
+    reconcile_message_body(
+        fields=fields,
+        properties=properties,
+        excluded_boolean_properties=scan_data.excluded_boolean_properties,
+        const_int_positions=scan_data.const_int_positions,
+        field_positions_by_name=scan_data.field_positions_by_name,
+    )
+    fields.extend(
+        build_synthetic_oneof_fields(
+            fields=fields,
+            properties=properties,
+            property_positions_by_name=scan_data.property_positions_by_name,
+            field_positions_by_name=scan_data.field_positions_by_name,
+            enum_names=enum_names,
+        )
+    )
+    return fields, properties
+
+
 def scan_message_body(
-    stripped_body: str,
+    source: bytes,
+    body: Node,
     enum_names: frozenset[str] = frozenset(),
 ) -> MessageBodyScanData:
-    fields, field_positions_by_name = _parse_class_fields_and_positions(stripped_body, enum_names)
-    const_int_positions = [match.start() for match in CONST_INT_PATTERN.finditer(stripped_body)]
-    properties, property_positions_by_name = _parse_class_properties_and_positions_from_stripped_body(
-        stripped_body
-    )
-    return MessageBodyScanData(
-        fields=fields,
-        field_positions_by_name=field_positions_by_name,
-        properties=properties,
-        property_positions_by_name=property_positions_by_name,
-        excluded_boolean_properties=_parse_excluded_boolean_properties_from_stripped_body(stripped_body),
-        const_int_positions=const_int_positions,
-    )
+    data = MessageBodyScanData([], {}, [], {}, [], [])
+    for node in body.named_children:
+        if node.type == "field_declaration":
+            _scan_field(source, node, enum_names, data)
+        elif node.type == "property_declaration":
+            _scan_property(source, node, data)
+    return data
 
 
-def _parse_class_fields_and_positions(
-    stripped_body: str,
-    enum_names: frozenset[str],
-) -> tuple[list[DumpCSMessageField], dict[str, int]]:
-    fields: list[DumpCSMessageField] = []
-    field_positions_by_name: dict[str, int] = {}
-    for match in FIELD_PATTERN.finditer(stripped_body):
-        field_positions_by_name[match.group(2)] = match.start()
-        field = _parse_field_match(match, enum_names)
-        if field is not None:
-            fields.append(field)
-    return fields, field_positions_by_name
+def _trailing_comment(source: bytes, node: Node) -> bytes:
+    sibling = node.next_named_sibling
+    if sibling is None or sibling.type != "comment" or sibling.start_point.row != node.end_point.row:
+        return b""
+    return source[sibling.start_byte : sibling.end_byte]
 
 
-def _extract_enum_type_fields(
-    normalized_type: str,
-    enum_names: frozenset[str],
-) -> tuple[str | None, str | None]:
-    enum_type_name = resolve_enum_type_name(normalized_type, enum_names)
-    if enum_type_name is not None:
-        return None, enum_type_name
-    repeated_inner_type = extract_repeated_inner_type(normalized_type)
-    if repeated_inner_type is not None:
-        repeated_enum_name = resolve_enum_type_name(repeated_inner_type, enum_names)
-        if repeated_enum_name is not None:
-            return None, repeated_enum_name
-        return None, None
-    map_inner_types = extract_map_inner_types(normalized_type)
-    if map_inner_types is None:
-        return None, None
-    return (
-        resolve_enum_type_name(map_inner_types[0], enum_names),
-        resolve_enum_type_name(map_inner_types[1], enum_names),
-    )
-
-
-def _parse_field_match(
-    match: re.Match[str],
-    enum_names: frozenset[str],
-) -> DumpCSMessageField | None:
-    clr_type = match.group(1).strip()
-    normalized_type = normalize_clr_type(clr_type)
-    field_name = match.group(2)
-    if "static" in clr_type:
-        return None
-    if normalized_type in _FIELD_INFRASTRUCTURE_TYPES:
-        return None
-    enum_key_type, enum_value_type = _extract_enum_type_fields(normalized_type, enum_names)
-    return DumpCSMessageField(
-        clr_type=clr_type,
-        normalized_type=normalized_type,
-        category=categorize_field(clr_type, enum_names),
-        memory_offset=int(match.group(3), 16),
-        field_name=field_name,
-        is_proto_field=not field_name.startswith("_"),
-        enum_key_type=enum_key_type,
-        enum_value_type=enum_value_type,
-    )
-
-
-def _parse_class_properties_and_positions_from_stripped_body(
-    stripped_body: str,
-) -> tuple[list[DumpCSMessageProperty], dict[str, int]]:
-    properties: list[DumpCSMessageProperty] = []
-    property_positions_by_name: dict[str, int] = {}
-    for match in PROPERTY_PATTERN.finditer(stripped_body):
-        clr_type = match.group(1).strip()
-        prop_name = match.group(2)
-        accessor_block = match.group(3)
-        if not _is_supported_proto_property(clr_type, prop_name, accessor_block):
+def _scan_field(source: bytes, node: Node, enum_names: frozenset[str], data: MessageBodyScanData) -> None:
+    flags = modifiers(source, node)
+    declaration = next((child for child in node.named_children if child.type == "variable_declaration"), None)
+    if declaration is None:
+        return
+    type_node = declaration.child_by_field_name("type")
+    if type_node is None:
+        return
+    clr_type = node_text(source, type_node)
+    offset = _OFFSET.match(_trailing_comment(source, node))
+    for variable in declaration.named_children:
+        if variable.type != "variable_declarator":
             continue
-        property_positions_by_name[prop_name] = match.start()
-        comment = match.group(4) or ""
-        getter_address, setter_address = _parse_property_addresses(comment)
-        properties.append(
-            DumpCSMessageProperty(
+        name = variable.child_by_field_name("name")
+        if name is None:
+            continue
+        field_name = node_text(source, name)
+        if "const" in flags:
+            if (
+                "public" in flags
+                and clr_type == "int"
+                and variable.named_children[-1].type == "integer_literal"
+            ):
+                value = node_text(source, variable.named_children[-1])
+                if value.isdecimal():
+                    data.const_int_positions.append(node.start_byte)
+            continue
+        if offset is None or not flags & {"public", "private", "protected"}:
+            continue
+        data.field_positions_by_name[field_name] = node.start_byte
+        normalized_type = normalize_clr_type(clr_type)
+        if "static" in flags or normalized_type in _FIELD_INFRASTRUCTURE_TYPES:
+            continue
+        enum_key_type, enum_value_type = extract_enum_type_fields(normalized_type, enum_names)
+        data.fields.append(
+            DumpCSMessageField(
                 clr_type=clr_type,
-                normalized_type=normalize_clr_type(clr_type),
-                property_name=prop_name,
-                getter_address=getter_address,
-                setter_address=setter_address,
+                normalized_type=normalized_type,
+                category=categorize_field(clr_type, enum_names),
+                memory_offset=int(offset[1], 16),
+                field_name=field_name,
+                is_proto_field=not field_name.startswith("_"),
+                enum_key_type=enum_key_type,
+                enum_value_type=enum_value_type,
             )
         )
-    return properties, property_positions_by_name
 
 
-def _is_supported_proto_property(clr_type: str, prop_name: str, accessor_block: str) -> bool:
-    if clr_type in _PROPERTY_INFRASTRUCTURE_TYPES:
-        return False
-    if clr_type.startswith("MessageParser<"):
-        return False
-    has_setter = "get; set;" in accessor_block
-    if not has_setter and not ("RepeatedField<" in clr_type or "MapField<" in clr_type):
-        return False
-    return "." not in prop_name and "::" not in prop_name
+def _scan_property(source: bytes, node: Node, data: MessageBodyScanData) -> None:
+    flags = modifiers(source, node)
+    if "public" not in flags or "static" in flags:
+        return
+    if any(child.type == "explicit_interface_specifier" for child in node.named_children):
+        return
+    type_node = node.child_by_field_name("type")
+    name_node = node.child_by_field_name("name")
+    accessors = node.child_by_field_name("accessors")
+    if type_node is None or name_node is None or accessors is None:
+        return
+    clr_type = node_text(source, type_node)
+    name = node_text(source, name_node)
+    if clr_type in _PROPERTY_INFRASTRUCTURE_TYPES or clr_type.startswith("MessageParser<"):
+        return
+    accessor_names = [
+        node_text(source, accessor_name)
+        for accessor in accessors.named_children
+        if (accessor_name := accessor.child_by_field_name("name")) is not None
+        and accessor.child_by_field_name("body") is None
+        and not any(child.type in {"modifier", "attribute_list"} for child in accessor.named_children)
+    ]
+    if accessor_names != ["get", "set"]:
+        if clr_type == "bool":
+            data.excluded_boolean_properties.append(ExcludedBooleanProperty(name, node.start_byte))
+        if "RepeatedField<" not in clr_type and "MapField<" not in clr_type:
+            return
+    getter, setter = _parse_property_addresses(_trailing_comment(source, node).decode())
+    data.property_positions_by_name[name] = node.start_byte
+    data.properties.append(
+        DumpCSMessageProperty(
+            clr_type=clr_type,
+            normalized_type=normalize_clr_type(clr_type),
+            property_name=name,
+            getter_address=getter,
+            setter_address=setter,
+        )
+    )
 
 
 def _parse_property_addresses(comment: str) -> tuple[int | None, int | None]:
@@ -175,26 +172,3 @@ def _parse_property_addresses(comment: str) -> tuple[int | None, int | None]:
     getter_address = int(matches[0], 16)
     setter_address = int(matches[1], 16) if len(matches) > 1 else None
     return getter_address, setter_address
-
-
-def _parse_excluded_boolean_properties_from_stripped_body(
-    stripped_body: str,
-) -> list[_ExcludedBooleanProperty]:
-    excluded_properties: list[_ExcludedBooleanProperty] = []
-    for match in PROPERTY_PATTERN.finditer(stripped_body):
-        clr_type = match.group(1).strip()
-        prop_name = match.group(2)
-        accessor_block = match.group(3)
-        if clr_type != "bool":
-            continue
-        if "get; set;" in accessor_block:
-            continue
-        if "." in prop_name or "::" in prop_name:
-            continue
-        excluded_properties.append(
-            _ExcludedBooleanProperty(
-                property_name=prop_name,
-                position=match.start(),
-            )
-        )
-    return excluded_properties

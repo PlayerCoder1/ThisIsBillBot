@@ -49,6 +49,8 @@ dev = [
     "types-protobuf>=7.35.1.20261122",
     "scipy-stubs>=1.18,<2",
     "ty>=0.0.103",
+    "tree-sitter==0.27.0",
+    "tree-sitter-c-sharp==0.23.5",
 ]
 profiling = ["tuna>=0.5.15"]
 
