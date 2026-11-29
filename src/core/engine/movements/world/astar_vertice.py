@@ -40,7 +40,7 @@ class AstarWorld(Astar[Vertice, Edge]):
         cost_to_ends = get_dist_to_maps(curr_map_pos, ends_map_pos)
         return cost_to_ends
 
-    def reconstruct_path(self, node: Node[Vertice], do_reverse: bool) -> list[Edge]:
+    def reconstruct_path(self, node: Node[Vertice]) -> list[Edge]:
         result: list[Edge] = []
         while node.parent is not None:
             edge = WorldGraphReader().get_edge_by_src_and_dst_vertex(node.parent.data, node.data)
