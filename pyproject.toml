@@ -33,7 +33,6 @@ dependencies = [
 dev = [
     "idapro>=0.0.7",
     "scapy==2.8.0",
-    "pulp[cbc]==4.3.1",
     "vulture==2.16",
     "frida-tools==14.13.2",
     "numpy==2.5.5",

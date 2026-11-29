@@ -51,6 +51,15 @@
       "field_mapping_by_obf": {
         "fykq": "types"
       }
+    },
+    {
+      "obf": "ldw",
+      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Common.CharacterCharacteristicDetailedUsable",
+      "field_mapping_by_obf": {
+        "gcgg": "objects_and_mount_bonus",
+        "gcgm": "used",
+        "gcgl": "context_modification"
+      }
     }
   ]
 }

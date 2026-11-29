@@ -2540,8 +2540,8 @@
   ".com.ankama.dofus.server.game.protocol.common.CharacterCharacteristicDetailedUsable": {
     "obf_msg_namespace": "ldw",
     "field_mapping": {
-      "gcgg": "additional",
-      "gcgh": "objects_and_mount_bonus",
+      "gcgg": "objects_and_mount_bonus",
+      "gcgh": "additional",
       "gcgi": "alignment_gift_bonus",
       "gcgj": "base",
       "gcgk": "temporary",
@@ -9628,7 +9628,6 @@
   ".com.ankama.dofus.server.game.protocol.roleplay.PlayerFightFriendlyAnsweredEvent": {
     "obf_msg_namespace": "hng",
     "field_mapping": {
-      "foif": "source_id",
       "foig": "target_id",
       "foih": "accept",
       "foii": "fight_id"

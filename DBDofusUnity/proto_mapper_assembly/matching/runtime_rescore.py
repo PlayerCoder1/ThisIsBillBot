@@ -113,10 +113,8 @@ def _iter_runtime_candidate_indexes(
         best_score = float(obf_scores.max())
         if best_score <= 0.0:
             continue
-        ranked_non_obf_indexes = np.argsort(obf_scores)[::-1]
-        for candidate_rank, non_obf_index_value in enumerate(
-            ranked_non_obf_indexes[:_RUNTIME_MAX_CANDIDATE_COUNT]
-        ):
+        ranked_non_obf_indexes = _top_runtime_indexes(obf_scores)
+        for candidate_rank, non_obf_index_value in enumerate(ranked_non_obf_indexes):
             non_obf_index = int(non_obf_index_value)
             candidate_score = float(obf_scores[non_obf_index])
             if candidate_score <= 0.0:
@@ -128,6 +126,21 @@ def _iter_runtime_candidate_indexes(
                 continue
             candidate_indexes.append(RuntimeCandidateIndexes(non_obf_index, obf_index))
     return tuple(candidate_indexes)
+
+
+def _top_runtime_indexes(scores: np.ndarray) -> np.ndarray:
+    limit = _RUNTIME_MAX_CANDIDATE_COUNT
+    if scores.size > limit:
+        partition = np.argpartition(scores, -(limit + 1))
+        candidates = partition[-limit:]
+        ranked = candidates[np.argsort(scores[candidates])[::-1]]
+        ranked_scores = scores[ranked]
+        if ranked_scores[-1] > scores[partition[-limit - 1]] and np.all(
+            ranked_scores[:-1] > ranked_scores[1:]
+        ):
+            return ranked
+
+    return np.argsort(scores)[::-1][:limit]
 
 
 def _apply_runtime_confidence_score(*, static_similarity: float, runtime_confidence: float | None) -> float:

@@ -14,9 +14,9 @@ from DBDofusUnity.proto_mapper_assembly.field_mapping.field_mapping_scoring impo
     FieldPairMetadata,
     score_field_pair,
 )
-from DBDofusUnity.proto_mapper_assembly.field_mapping.pulp.constraints import has_applicable_constraints
+from DBDofusUnity.proto_mapper_assembly.field_mapping.field_constraints import has_applicable_constraints
 from DBDofusUnity.proto_mapper_assembly.field_mapping.operand_provenance import resolve_permutation
-from DBDofusUnity.proto_mapper_assembly.field_mapping.pulp.solver import solve_field_mapping_ilp
+from DBDofusUnity.proto_mapper_assembly.field_mapping.field_solver import solve_field_mapping_ilp
 from DBDofusUnity.proto_mapper_assembly.interfaces.assembly_access import MessageAccessSignature
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage, DumpCSMessageField
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_mapping import (

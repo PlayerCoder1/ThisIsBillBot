@@ -1,6 +1,7 @@
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from heapq import nsmallest
 from math import exp, log
 
 import numpy as np
@@ -138,40 +139,48 @@ def _build_sequence_beam(
             assert candidate_score > 0.0
             log_score_by_candidate[candidate_index] = log(candidate_score)
 
-        expanded_states: list[BeamState] = []
-        for state in beam:
-            for candidate_index in candidate_indexes:
-                if candidate_index in state.used_obf_indexes:
-                    continue
-                evidence = context.order_evidence(
-                    position=message.position,
-                    candidate_index=candidate_index,
-                    assignments=state.assignments,
-                )
-                order_multiplier = 1.0
-                if evidence.confidences:
-                    confidence = sum(evidence.confidences) / len(evidence.confidences)
-                    order_multiplier = _MIN_MULTIPLIER + confidence * _MULTIPLIER_SPREAD
-                expanded_states.append(
-                    BeamState(
-                        assignments=(
-                            *state.assignments,
-                            Assignment(position=message.position, obf_index=candidate_index),
-                        ),
-                        used_obf_indexes=state.used_obf_indexes | {candidate_index},
-                        objective=(
-                            state.objective + log_score_by_candidate[candidate_index] + log(order_multiplier)
-                        ),
-                        order_evidence_count=state.order_evidence_count + len(evidence.confidences),
-                        evidenced_obf_indexes=state.evidenced_obf_indexes | evidence.evidenced_obf_indexes,
-                        assigned_obf_indexes=(*state.assigned_obf_indexes, candidate_index),
-                    )
-                )
-        if not expanded_states:
+        beam = tuple(
+            nsmallest(
+                _BEAM_WIDTH,
+                _expand_beam(context, beam, message, log_score_by_candidate),
+                key=lambda state: (-state.objective, state.assigned_obf_indexes),
+            )
+        )
+        if not beam:
             return ()
-        expanded_states.sort(key=lambda state: (-state.objective, state.assigned_obf_indexes))
-        beam = tuple(expanded_states[:_BEAM_WIDTH])
     return beam
+
+
+def _expand_beam(
+    context: OrderContext,
+    beam: tuple[BeamState, ...],
+    message: SequenceMessage,
+    log_score_by_candidate: Mapping[int, float],
+) -> Iterator[BeamState]:
+    for state in beam:
+        for candidate_index, log_score in log_score_by_candidate.items():
+            if candidate_index in state.used_obf_indexes:
+                continue
+            evidence = context.order_evidence(
+                position=message.position,
+                candidate_index=candidate_index,
+                assignments=state.assignments,
+            )
+            order_multiplier = 1.0
+            if evidence.confidences:
+                confidence = sum(evidence.confidences) / len(evidence.confidences)
+                order_multiplier = _MIN_MULTIPLIER + confidence * _MULTIPLIER_SPREAD
+            yield BeamState(
+                assignments=(
+                    *state.assignments,
+                    Assignment(position=message.position, obf_index=candidate_index),
+                ),
+                used_obf_indexes=state.used_obf_indexes | {candidate_index},
+                objective=(state.objective + log_score + log(order_multiplier)),
+                order_evidence_count=state.order_evidence_count + len(evidence.confidences),
+                evidenced_obf_indexes=state.evidenced_obf_indexes | evidence.evidenced_obf_indexes,
+                assigned_obf_indexes=(*state.assigned_obf_indexes, candidate_index),
+            )
 
 
 def _get_candidate_indexes(

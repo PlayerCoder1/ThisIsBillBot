@@ -1,12 +1,11 @@
 from typing import Any
 
-import pulp
 import pytest
 from DBDofusUnity.datas.protos.non_obf.game.bak_pb2 import BidAction
 
-from DBDofusUnity.proto_mapper_assembly.field_mapping.pulp.constraints import (
+from DBDofusUnity.proto_mapper_assembly.field_mapping.field_constraints import (
     SET_VALIDATOR_FIELD_GROUPS,
-    build_ilp_validator_constraints,
+    iter_forbidden_field_assignments,
     has_applicable_constraints,
 )
 from DBDofusUnity.proto_mapper_assembly.validators.set_validators import (
@@ -39,24 +38,17 @@ def test_exchange_pods_constraints_accept_only_valid_weights(
         if group.message_short_name == "ExchangeStartedWithPodsEvent"
         and group.field_names[0] == f"{character}_character_max_weight"
     )
-    problem = pulp.LpProblem("exchange_pods")
-    variables = {
-        (i, j): problem.add_variable(f"x_{i}_{j}", cat="Binary") for i in range(2) for j in range(2)
-    }
-    build_ilp_validator_constraints(
-        group=group,
-        non_obf_fields=tuple(
-            scalar_field(name, 0x10 + 4 * i) for i, name in enumerate(group.field_names)
-        ),
-        obf_fields=(scalar_field("max_", 0x10), scalar_field("cur_", 0x14)),
-        runtime_instances=({"max": 100, "cur": weight},),
-        lp_variable_by_idxs=variables,
-        problem=problem,
+    forbidden = set(
+        iter_forbidden_field_assignments(
+            group=group,
+            non_obf_fields=tuple(
+                scalar_field(name, 0x10 + 4 * i) for i, name in enumerate(group.field_names)
+            ),
+            obf_fields=(scalar_field("max_", 0x10), scalar_field("cur_", 0x14)),
+            runtime_instances=({"max": 100, "cur": weight},),
+        )
     )
-    for (i, j), variable in variables.items():
-        variable.varValue = int(i == j)
-
-    assert problem.valid() is expected
+    assert ((0, 3) not in forbidden) is expected
 
 
 def test_validator_constraints_reject_missing_required_field() -> None:
@@ -66,13 +58,13 @@ def test_validator_constraints_reject_missing_required_field() -> None:
         if group.message_short_name == "ExchangeStartedWithPodsEvent"
     )
     with pytest.raises(KeyError, match="first_character_max_weight"):
-        build_ilp_validator_constraints(
-            group=group,
-            non_obf_fields=(),
-            obf_fields=(),
-            runtime_instances=(),
-            lp_variable_by_idxs={},
-            problem=pulp.LpProblem("missing_field"),
+        list(
+            iter_forbidden_field_assignments(
+                group=group,
+                non_obf_fields=(),
+                obf_fields=(),
+                runtime_instances=(),
+            )
         )
 
 

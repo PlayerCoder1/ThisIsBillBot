@@ -1,10 +1,7 @@
 import itertools
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from typing import Protocol
-
-import pulp
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessageField
 from DBDofusUnity.proto_mapper_assembly.interfaces.runtime_data import NormalizedRuntimeInstance
@@ -43,10 +40,6 @@ from DBDofusUnity.proto_mapper_assembly.validators.set_validators import (
 )
 
 _MAX_CONSTRAINT_TUPLES: int = 50_000
-
-
-class LpConstrainable(Protocol):
-    def addConstraint(self, _constraint: pulp.LpAffineExpression, /, name: str | None = None) -> object: ...  # noqa: N802
 
 
 @dataclass(frozen=True)
@@ -264,15 +257,13 @@ def has_applicable_constraints(non_obf_message_name: str) -> bool:
     return non_obf_message_name in _SET_VALIDATOR_NAMES or non_obf_message_name in _GLOBAL_VALIDATOR_NAMES
 
 
-def build_ilp_validator_constraints(
+def iter_forbidden_field_assignments(
     *,
     group: SetValidatorFieldGroup | GlobalValidatorFieldGroup,
     non_obf_fields: tuple[DumpCSMessageField, ...],
     obf_fields: tuple[DumpCSMessageField, ...],
     runtime_instances: tuple[NormalizedRuntimeInstance, ...],
-    lp_variable_by_idxs: dict[tuple[int, int], pulp.LpVariable],
-    problem: LpConstrainable,
-) -> None:
+) -> Iterator[tuple[int, ...]]:
     idx_by_non_obf_name = {field.clean_field_name: idx for idx, field in enumerate(non_obf_fields)}
     non_obf_idxs = [idx_by_non_obf_name[field_name] for field_name in group.field_names]
 
@@ -303,10 +294,7 @@ def build_ilp_validator_constraints(
             validator_passes = False
 
         if not validator_passes:
-            lp_sum = pulp.lpSum(
-                lp_variable_by_idxs[ii, jj] for ii, jj in zip(non_obf_idxs, obf_jj, strict=True)
-            )
-            problem.addConstraint(lp_sum <= k - 1)
+            yield tuple(i * m + j for i, j in zip(non_obf_idxs, obf_jj, strict=True))
 
 
 def _build_trial_instances(
