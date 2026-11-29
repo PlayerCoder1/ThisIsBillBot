@@ -51,6 +51,7 @@ dev = [
     "ty>=0.0.103",
     "tree-sitter==0.27.0",
     "tree-sitter-c-sharp==0.23.5",
+    "biopython==1.88",
 ]
 profiling = ["tuna>=0.5.15"]
 

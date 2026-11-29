@@ -1555,9 +1555,9 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.challenge.ChallengeAddEvent": {
-    "obf_msg_namespace": "kth",
+    "obf_msg_namespace": "ktm",
     "field_mapping": {
-      "gauf": "challenge"
+      "gauy": "challenge"
     }
   },
   ".com.ankama.dofus.server.game.protocol.challenge.ChallengeBonusChoiceRequest": {
@@ -1617,9 +1617,9 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.challenge.ChallengeSelectedEvent": {
-    "obf_msg_namespace": "ktm",
+    "obf_msg_namespace": "kth",
     "field_mapping": {
-      "gauy": "challenge"
+      "gauf": "challenge"
     }
   },
   ".com.ankama.dofus.server.game.protocol.challenge.ChallengeSelectionRequest": {
@@ -1986,8 +1986,10 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.choice.CurrentGlobalChoiceSelectionEvent": {
-    "obf_msg_namespace": "kpc",
-    "field_mapping": {}
+    "obf_msg_namespace": "hlv",
+    "field_mapping": {
+      "fobh": "selection_id"
+    }
   },
   ".com.ankama.dofus.server.game.protocol.choice.FightChoiceSelectionEvent": {
     "obf_msg_namespace": "koz",
@@ -2017,11 +2019,8 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.choice.VotedChoice": {
-    "obf_msg_namespace": "kqo",
-    "field_mapping": {
-      "gakx": "id",
-      "gakz": "position"
-    }
+    "obf_msg_namespace": "kpc",
+    "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.client.verification.ClientChallengeInitRequest": {
     "obf_msg_namespace": "kod",
@@ -3814,7 +3813,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.contact.AcquaintanceListRequest": {
-    "obf_msg_namespace": "kmu",
+    "obf_msg_namespace": "kmk",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.AddContactFailureEvent": {
@@ -3831,11 +3830,11 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.contact.BlockEvent.Error": {
-    "obf_msg_namespace": "luv",
+    "obf_msg_namespace": "lvz",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.BlockEvent.Success": {
-    "obf_msg_namespace": "lqs",
+    "obf_msg_namespace": "lwq",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.BlockListEvent": {
@@ -3974,7 +3973,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.contact.FriendListRequest": {
-    "obf_msg_namespace": "kmk",
+    "obf_msg_namespace": "kmu",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.FriendSetStatusShareRequest": {
@@ -4021,11 +4020,11 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.contact.IgnoreEvent.Error": {
-    "obf_msg_namespace": "lvz",
+    "obf_msg_namespace": "luv",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.IgnoreEvent.Success": {
-    "obf_msg_namespace": "lwq",
+    "obf_msg_namespace": "jtf",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.IgnoreRequest": {
@@ -4046,7 +4045,7 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.UnBlockEvent.Success": {
-    "obf_msg_namespace": "jtf",
+    "obf_msg_namespace": "lqs",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.UnBlockRequest": {
@@ -4172,7 +4171,8 @@
   ".com.ankama.dofus.server.game.protocol.cosmetic.CharacterAppearanceCollectionEvent": {
     "obf_msg_namespace": "lto",
     "field_mapping": {
-      "gexo": "character_faces"
+      "gexo": "character_faces",
+      "gexp": "character_colors"
     }
   },
   ".com.ankama.dofus.server.game.protocol.cosmetic.CharacterColors": {
@@ -4247,9 +4247,9 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.cosmetic.CosmeticInventoryPopObjectRequest": {
-    "obf_msg_namespace": "lvb",
+    "obf_msg_namespace": "lus",
     "field_mapping": {
-      "gfdw": "gid"
+      "gfcf": "gid"
     }
   },
   ".com.ankama.dofus.server.game.protocol.cosmetic.CosmeticInventoryPopObjectResponse": {
@@ -4371,9 +4371,9 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.cosmetic.OutfitEquipFaceRequest": {
-    "obf_msg_namespace": "lus",
+    "obf_msg_namespace": "lvb",
     "field_mapping": {
-      "gfcf": "face_id"
+      "gfdw": "face_id"
     }
   },
   ".com.ankama.dofus.server.game.protocol.cosmetic.OutfitEquipFaceResponse": {
@@ -4950,7 +4950,7 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMountWithoutPaddockStartedEvent": {
-    "obf_msg_namespace": "jvl",
+    "obf_msg_namespace": "kdz",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMountsPaddockAddedEvent": {
@@ -5244,7 +5244,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeSoldEvent": {
-    "obf_msg_namespace": "jyo",
+    "obf_msg_namespace": "keb",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeStartedEvent": {
@@ -5281,7 +5281,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeStoppedEvent": {
-    "obf_msg_namespace": "kdz",
+    "obf_msg_namespace": "jyo",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeTaxCollectorEquipmentRequest": {
@@ -5360,7 +5360,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ObjectAveragePricesErrorEvent": {
-    "obf_msg_namespace": "keb",
+    "obf_msg_namespace": "kcz",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ObjectAveragePricesEvent": {
@@ -5377,7 +5377,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ObjectAveragePricesRequest": {
-    "obf_msg_namespace": "kcz",
+    "obf_msg_namespace": "iqu",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.RecycleResultEvent": {
@@ -5530,13 +5530,12 @@
   ".com.ankama.dofus.server.game.protocol.fight.FightIsTurnReadyEvent": {
     "obf_msg_namespace": "jug",
     "field_mapping": {
-      "fxeo": "character_id"
+      "fxep": "character_id"
     }
   },
   ".com.ankama.dofus.server.game.protocol.fight.FightJoinRunningEvent": {
     "obf_msg_namespace": "jtj",
     "field_mapping": {
-      "fwzf": "resume",
       "fwzg": "fight_start",
       "fwzh": "fx_trigger_counts",
       "fwzi": "effects",
@@ -5611,7 +5610,6 @@
       "fxee": "spell_modifiers",
       "fxef": "shortcuts",
       "fxeg": "context_entries",
-      "fxeh": "slave_id",
       "fxej": "slave_spells",
       "fxek": "master_id"
     }
@@ -5933,12 +5931,12 @@
       "fwuz": "death",
       "fwuy": "targeted_ability",
       "fwvn": "tackled",
-      "fwvj": "points_variation",
+      "fwvr": "points_variation",
       "fwvh": "invisible_detected",
       "fwvp": "teleport_on_same_map",
       "fwwb": "exchange_positions",
       "fwvz": "spell_remove",
-      "fwvr": "modify_effects_duration",
+      "fwvj": "modify_effects_duration",
       "fwwg": "steal_kama",
       "fwvw": "change_look",
       "fwvk": "invisibility",
@@ -9398,7 +9396,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.prism.PrismExchangeRequest": {
-    "obf_msg_namespace": "icn",
+    "obf_msg_namespace": "icq",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.prism.PrismListEvent": {
@@ -9408,7 +9406,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.prism.PrismRecycleRequest": {
-    "obf_msg_namespace": "icq",
+    "obf_msg_namespace": "jnc",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.prism.PrismRemoveEvent": {
@@ -9416,7 +9414,7 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.prism.PrismTeleportationRequest": {
-    "obf_msg_namespace": "jnc",
+    "obf_msg_namespace": "icn",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.quest.GuideModQuitRequest": {
@@ -9835,7 +9833,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.social.SpouseInformationRequest": {
-    "obf_msg_namespace": "hlv",
+    "obf_msg_namespace": "hkv",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.social.SpouseStatusEvent": {
@@ -10029,7 +10027,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.tag.storage.TagInformation": {
-    "obf_msg_namespace": "ltl",
+    "obf_msg_namespace": "mbe",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.tag.storage.TagObjectData": {
@@ -10054,7 +10052,9 @@
   },
   ".com.ankama.dofus.server.game.protocol.tag.storage.TagStoragesRefreshEvent": {
     "obf_msg_namespace": "mbf",
-    "field_mapping": {}
+    "field_mapping": {
+      "ggdz": "tag_information"
+    }
   },
   ".com.ankama.dofus.server.game.protocol.tag.storage.UpdateTagStorageContentRequest": {
     "obf_msg_namespace": "jbp",

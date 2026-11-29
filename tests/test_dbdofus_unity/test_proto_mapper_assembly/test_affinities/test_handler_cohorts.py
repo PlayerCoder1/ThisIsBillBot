@@ -99,10 +99,12 @@ class TestHandlerCohorts:
         assert affinity_matrix[1, 0] == 1.0
 
     def test_a_decisive_score_still_wins_over_registration_order(self) -> None:
+        decisive_scores = _BASE_SCORES.copy()
+        decisive_scores[0, 0] = 0.95
         affinity_matrix, _ = build_handler_cohort_affinity(
             AffinitySignalInputs(
                 workspace=simple_workspace(obf_classes=_OBF_CLASSES, non_obf_classes=_NON_OBF_CLASSES),
-                base_scores_matrix=_BASE_SCORES,
+                base_scores_matrix=decisive_scores,
                 obf_access_trace=_access_trace({"0x10": ["obf_a2", "obf_a1"], "0x20": ["obf_b1"]}),
                 non_obf_access_trace=_access_trace({"0x30": ["ClearA1", "ClearA2"], "0x40": ["ClearB1"]}),
             )
