@@ -13,6 +13,7 @@ from DBDofusUnity.proto_mapper_assembly.validators.global_validators import (
 )
 from DBDofusUnity.proto_mapper_assembly.validators.set_validators import (
     validator_aggression_event,
+    validator_distinct_source_and_target,
     validator_bak_action_event,
     validator_bak_action_request,
     validator_character_characteristic_detailed_usable,
@@ -22,7 +23,6 @@ from DBDofusUnity.proto_mapper_assembly.validators.set_validators import (
     validator_exchange_positions,
     validator_exchange_requested_trade_event,
     validator_exchange_second_character_pods,
-    validator_fight_request_canceled_event,
     validator_fight_slave_switch_context_event,
     validator_fight_spell_effect,
     validator_fight_starting_positions,
@@ -34,8 +34,6 @@ from DBDofusUnity.proto_mapper_assembly.validators.set_validators import (
     validator_paddock_buy_result_event,
     validator_paddock_move_item_request,
     validator_paddocks_to_sell_event,
-    validator_player_fight_friendly_answered_event,
-    validator_player_fight_friendly_requested_event,
     validator_quest_objective,
     validator_quest_step,
     validator_slide,
@@ -194,17 +192,17 @@ SET_VALIDATOR_FIELD_GROUPS: tuple[SetValidatorFieldGroup, ...] = (
     SetValidatorFieldGroup(
         message_short_name="FightRequestCanceledEvent",
         field_names=("source_id", "target_id"),
-        validator_fn=validator_fight_request_canceled_event,
+        validator_fn=validator_distinct_source_and_target,
     ),
     SetValidatorFieldGroup(
         message_short_name="PlayerFightFriendlyRequestedEvent",
         field_names=("source_id", "target_id"),
-        validator_fn=validator_player_fight_friendly_requested_event,
+        validator_fn=validator_distinct_source_and_target,
     ),
     SetValidatorFieldGroup(
         message_short_name="PlayerFightFriendlyAnsweredEvent",
         field_names=("source_id", "target_id"),
-        validator_fn=validator_player_fight_friendly_answered_event,
+        validator_fn=validator_distinct_source_and_target,
     ),
     SetValidatorFieldGroup(
         message_short_name="MonsterAngryAtPlayerEvent",

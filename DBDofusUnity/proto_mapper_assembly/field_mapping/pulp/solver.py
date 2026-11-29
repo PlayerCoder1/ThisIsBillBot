@@ -107,18 +107,7 @@ def _add_validator_constraints(
     lp_variable_by_idxs: dict[tuple[int, int], pulp.LpVariable],
     problem: LpConstrainable,
 ) -> None:
-    for group in SET_VALIDATOR_FIELD_GROUPS:
-        if group.message_short_name != non_obf_message_name:
-            continue
-        build_ilp_validator_constraints(
-            group=group,
-            non_obf_fields=non_obf_fields,
-            obf_fields=obf_fields,
-            runtime_instances=runtime_instances,
-            lp_variable_by_idxs=lp_variable_by_idxs,
-            problem=problem,
-        )
-    for group in GLOBAL_VALIDATOR_FIELD_GROUPS:
+    for group in (*SET_VALIDATOR_FIELD_GROUPS, *GLOBAL_VALIDATOR_FIELD_GROUPS):
         if group.message_short_name != non_obf_message_name:
             continue
         build_ilp_validator_constraints(

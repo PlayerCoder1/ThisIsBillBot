@@ -25,11 +25,11 @@ class AutoModeMappingContract(BaseModel):
 
     @model_validator(mode="after")
     def validate_unique_messages(self) -> "AutoModeMappingContract":
-        normalized_messages = [_normalize_name(requirement.message) for requirement in self.messages]
+        normalized_messages = [normalize_contract_message_name(requirement.message) for requirement in self.messages]
         if len(normalized_messages) != len(set(normalized_messages)):
             raise ValueError("Duplicate message in auto-mode mapping contract")
         return self
 
 
-def _normalize_name(value: str) -> str:
+def normalize_contract_message_name(value: str) -> str:
     return value.removeprefix(".").casefold()

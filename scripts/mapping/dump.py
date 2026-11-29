@@ -283,6 +283,24 @@ def run_protodec(assembly_path: Path, proto_output: Path) -> None:
     subprocess.run([str(PROTODEC_EXECUTABLE), str(assembly_path), str(proto_output)], check=True)
 
 
+def generate_descriptor_set(proto_directory: Path, output_folder: Path) -> None:
+    from DBDofusUnity.proto_mapper_assembly.parsers.protobuf_dump_cs import DESCRIPTOR_SET_FILENAME
+
+    sources = sorted(proto_directory.glob("*.proto"))
+    if not sources:
+        return
+    subprocess.run(
+        [
+            str(PROTOC_PATH),
+            f"--proto_path={proto_directory}",
+            f"--descriptor_set_out={output_folder / DESCRIPTOR_SET_FILENAME}",
+            "--include_imports",
+            *(str(path) for path in sources),
+        ],
+        check=True,
+    )
+
+
 def gen_python_from_protoc(proto_input: Path, output_folder: Path) -> None:
     if proto_input.is_dir():
         _remove_orphaned_generated_bindings(proto_input)
@@ -300,6 +318,7 @@ def gen_python_from_protoc(proto_input: Path, output_folder: Path) -> None:
                 ],
                 check=True,
             )
+        generate_descriptor_set(proto_input, output_folder)
         return
 
     parent = proto_input.parent
@@ -313,6 +332,7 @@ def gen_python_from_protoc(proto_input: Path, output_folder: Path) -> None:
         ],
         check=True,
     )
+    generate_descriptor_set(parent, parent)
 
 
 def _remove_orphaned_generated_bindings(proto_directory: Path) -> None:

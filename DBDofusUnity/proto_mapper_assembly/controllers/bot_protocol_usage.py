@@ -14,7 +14,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.auto_mode_mapping_contract im
     AutoModeMessageRequirement,
 )
 from DBDofusUnity.proto_mapper_assembly.parsers.protobuf_dump_cs import (
-    build_dump_cs_messages_from_pb2,
+    build_dump_cs_messages_from_descriptors,
     build_protobuf_descriptor_index,
 )
 
@@ -658,7 +658,7 @@ def generate_auto_mode_mapping_contract(
     *, source_root: Path = BOT_SRC_ROOT, protos_dir: Path = PROTOS_ROOT / "non_obf" / "game",
 ) -> AutoModeMappingContract:
     descriptors = build_protobuf_descriptor_index(protos_dir)
-    messages = build_dump_cs_messages_from_pb2(protos_dir)
+    messages = build_dump_cs_messages_from_descriptors(descriptors)
     namespaces = {
         descriptors[name].full_name: build_filtered_message_namespace(
             is_obf=False, message=message, messages_by_cls=messages

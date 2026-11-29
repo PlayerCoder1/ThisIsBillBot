@@ -34,11 +34,9 @@ def usage_project(tmp_path: Path) -> tuple[Path, Path]:
     root.field.add(name="selected_child", number=6, type=11, type_name=".Game.Root.Child", oneof_index=0)
     file.message_type.add(name="Event")
     file.message_type.add(name="Unused")
-    (protos / "bot_usage_fixture_pb2.py").write_text(
-        "from google.protobuf.descriptor_pool import Default\n"
-        f"DESCRIPTOR = Default().AddSerializedFile({file.SerializeToString()!r})\n",
-        encoding="utf-8",
-    )
+    (protos / file.name).touch()
+    descriptor_set = descriptor_pb2.FileDescriptorSet(file=[file])
+    (protos / "schema.pb").write_bytes(descriptor_set.SerializeToString())
     return source, protos
 
 
