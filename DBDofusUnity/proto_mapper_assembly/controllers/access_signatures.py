@@ -24,7 +24,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCa
 from DBDofusUnity.proto_mapper_assembly.interfaces.message_field_resolution_lookup import (
     MessageFieldResolutionLookup,
 )
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import get_normalized_short_type_name
+from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import get_normalized_short_type_name
 from DBDofusUnity.proto_mapper_assembly.parsers.proto_accesses_parser import parse_access_trace_document
 
 

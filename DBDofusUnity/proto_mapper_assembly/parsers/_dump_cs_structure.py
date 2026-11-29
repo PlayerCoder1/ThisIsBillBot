@@ -1,6 +1,7 @@
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
+from pathlib import Path
 
 from tree_sitter import Language, Node, Parser
 from tree_sitter_c_sharp import language
@@ -12,6 +13,15 @@ _GENERATED_NAMESPACE = re.compile(
 _TYPE_INDEX = re.compile(rb"//\s*TypeDefIndex:\s*(\d+)")
 _TYPES = {"class_declaration", "struct_declaration", "interface_declaration"}
 _NAMESPACE_TRANSLATION = bytes.maketrans(b"<>{}-", b"_____")
+_METHOD_ADDRESS = re.compile(rb"//\s*(0x[0-9A-Fa-f]+)-0x[0-9A-Fa-f]+\s*$")
+_METHOD_NODES = {
+    "method_declaration",
+    "constructor_declaration",
+    "destructor_declaration",
+    "operator_declaration",
+    "conversion_operator_declaration",
+}
+_PARAMETER_MODIFIERS = {"ref", "out", "in", "params", "this", "scoped", "readonly"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +47,13 @@ def parse_source(source: bytes) -> Node:
 
 def node_text(source: bytes, node: Node) -> str:
     return source[node.start_byte : node.end_byte].decode("utf-8")
+
+
+def trailing_comment(source: bytes, node: Node) -> bytes:
+    sibling = node.next_named_sibling
+    if sibling is None or sibling.type != "comment" or sibling.start_point.row != node.end_point.row:
+        return b""
+    return source[sibling.start_byte : sibling.end_byte]
 
 
 def modifiers(source: bytes, node: Node) -> set[str]:
@@ -96,3 +113,55 @@ def parse_enum_member_values(code: str) -> dict[str, dict[str, int]]:
         if members:
             result[declaration.name] = members
     return result
+
+
+def read_method_signatures(path: Path) -> dict[int, str]:
+    source = path.read_text(encoding="utf-8", errors="ignore").encode()
+    stack = [parse_source(source)]
+    signatures: dict[int, str] = {}
+    while stack:
+        node = stack.pop()
+        if node.type not in _METHOD_NODES:
+            if node.type in {
+                "compilation_unit",
+                "namespace_declaration",
+                "declaration_list",
+                "class_declaration",
+                "struct_declaration",
+                "interface_declaration",
+                "ERROR",
+            }:
+                stack.extend(reversed(node.named_children))
+            continue
+        address = _METHOD_ADDRESS.fullmatch(trailing_comment(source, node))
+        parameters = node.child_by_field_name("parameters")
+        if address is None or parameters is None or node.children[-1].type != ";":
+            continue
+        head = next(
+            child for child in node.children if child.type not in {"modifier", "attribute_list", "comment"}
+        )
+        declaration = source[head.start_byte : parameters.start_byte].decode()
+        parameter_types = [
+            _parameter_type(source, parameter, parameter.child_by_field_name("name"))
+            for parameter in parameters.named_children
+            if parameter.type == "parameter"
+        ]
+        if (params_name := parameters.child_by_field_name("name")) is not None:
+            children = parameters.children
+            last_separator = max(index for index, child in enumerate(children) if child.type in {"(", ","})
+            first = children[last_separator + 1]
+            parameter_types.append(_parameter_type(source, first, params_name))
+        if any(not value for value in parameter_types):
+            continue
+        signatures[int(address[1], 16)] = f"{' '.join(declaration.split())}({', '.join(parameter_types)})"
+    return signatures
+
+
+def _parameter_type(source: bytes, node: Node, name: Node | None) -> str:
+    if name is None or name.start_byte == name.end_byte:
+        return ""
+    end = name.end_byte if source[name.start_byte : name.start_byte + 1] == b"@" else name.start_byte
+    tokens = source[node.start_byte : end].decode().split("=", 1)[0].split()
+    while tokens and tokens[0] in _PARAMETER_MODIFIERS:
+        tokens.pop(0)
+    return " ".join(tokens)

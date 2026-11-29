@@ -29,7 +29,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.function_access_signature imp
     FunctionSimilarityKey,
     ReturnRole,
 )
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import get_normalized_short_type_name
+from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import get_normalized_short_type_name
 
 
 class FieldAccessSignatureKey(NamedTuple):

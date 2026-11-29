@@ -8,9 +8,16 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
     DumpCSMessageProperty,
 )
 from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import normalize_clr_type
-from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import modifiers, node_text
+from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import (
+    modifiers,
+    node_text,
+    trailing_comment,
+)
 from DBDofusUnity.proto_mapper_assembly.parsers._message_body_oneof import build_synthetic_oneof_fields
-from DBDofusUnity.proto_mapper_assembly.parsers._message_body_reconcile import ExcludedBooleanProperty, reconcile_message_body
+from DBDofusUnity.proto_mapper_assembly.parsers._message_body_reconcile import (
+    ExcludedBooleanProperty,
+    reconcile_message_body,
+)
 from DBDofusUnity.proto_mapper_assembly.parsers.clr_types import categorize_field, extract_enum_type_fields
 
 _OFFSET = re.compile(rb"//[ \t]*0x([0-9a-fA-F]+)")
@@ -70,13 +77,6 @@ def scan_message_body(
     return data
 
 
-def _trailing_comment(source: bytes, node: Node) -> bytes:
-    sibling = node.next_named_sibling
-    if sibling is None or sibling.type != "comment" or sibling.start_point.row != node.end_point.row:
-        return b""
-    return source[sibling.start_byte : sibling.end_byte]
-
-
 def _scan_field(source: bytes, node: Node, enum_names: frozenset[str], data: MessageBodyScanData) -> None:
     flags = modifiers(source, node)
     declaration = next((child for child in node.named_children if child.type == "variable_declaration"), None)
@@ -86,7 +86,7 @@ def _scan_field(source: bytes, node: Node, enum_names: frozenset[str], data: Mes
     if type_node is None:
         return
     clr_type = node_text(source, type_node)
-    offset = _OFFSET.match(_trailing_comment(source, node))
+    offset = _OFFSET.match(trailing_comment(source, node))
     for variable in declaration.named_children:
         if variable.type != "variable_declarator":
             continue
@@ -110,7 +110,10 @@ def _scan_field(source: bytes, node: Node, enum_names: frozenset[str], data: Mes
         normalized_type = normalize_clr_type(clr_type)
         if "static" in flags or normalized_type in _FIELD_INFRASTRUCTURE_TYPES:
             continue
-        enum_key_type, enum_value_type = extract_enum_type_fields(normalized_type, enum_names)
+        type_arguments = _container_type_arguments(source, type_node, normalized_type)
+        enum_key_type, enum_value_type = extract_enum_type_fields(
+            normalized_type, enum_names, type_arguments=type_arguments
+        )
         data.fields.append(
             DumpCSMessageField(
                 clr_type=clr_type,
@@ -123,6 +126,20 @@ def _scan_field(source: bytes, node: Node, enum_names: frozenset[str], data: Mes
                 enum_value_type=enum_value_type,
             )
         )
+
+
+def _container_type_arguments(source: bytes, type_node: Node, normalized_type: str) -> tuple[str, ...]:
+    container, _, _ = normalized_type.partition("<")
+    argument_count = {"RepeatedField": 1, "MapField": 2}.get(container)
+    if argument_count is None or type_node.type != "generic_name":
+        return ()
+    arguments = next(child for child in type_node.named_children if child.type == "type_argument_list")
+    types = tuple(
+        normalize_clr_type(node_text(source, child))
+        for child in arguments.named_children
+        if not child.is_extra
+    )
+    return types if len(types) == argument_count else ()
 
 
 def _scan_property(source: bytes, node: Node, data: MessageBodyScanData) -> None:
@@ -152,7 +169,7 @@ def _scan_property(source: bytes, node: Node, data: MessageBodyScanData) -> None
             data.excluded_boolean_properties.append(ExcludedBooleanProperty(name, node.start_byte))
         if "RepeatedField<" not in clr_type and "MapField<" not in clr_type:
             return
-    getter, setter = _parse_property_addresses(_trailing_comment(source, node).decode())
+    getter, setter = _parse_property_addresses(trailing_comment(source, node).decode())
     data.property_positions_by_name[name] = node.start_byte
     data.properties.append(
         DumpCSMessageProperty(

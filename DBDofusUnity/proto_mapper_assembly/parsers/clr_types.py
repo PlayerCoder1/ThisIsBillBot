@@ -91,20 +91,22 @@ def resolve_enum_type_name(
 def extract_enum_type_fields(
     normalized_type: str,
     enum_names: frozenset[str],
+    *,
+    type_arguments: tuple[str, ...] | None = None,
 ) -> tuple[str | None, str | None]:
     enum_type_name = resolve_enum_type_name(normalized_type, enum_names)
     if enum_type_name is not None:
         return None, enum_type_name
-    repeated_inner_type = extract_repeated_inner_type(normalized_type)
-    if repeated_inner_type is not None:
-        repeated_enum_name = resolve_enum_type_name(repeated_inner_type, enum_names)
-        if repeated_enum_name is not None:
-            return None, repeated_enum_name
-        return None, None
-    map_inner_types = extract_map_inner_types(normalized_type)
-    if map_inner_types is None:
-        return None, None
-    return (
-        resolve_enum_type_name(map_inner_types[0], enum_names),
-        resolve_enum_type_name(map_inner_types[1], enum_names),
-    )
+    if type_arguments is None:
+        repeated_inner_type = extract_repeated_inner_type(normalized_type)
+        type_arguments = (
+            (repeated_inner_type,)
+            if repeated_inner_type is not None
+            else extract_map_inner_types(normalized_type) or ()
+        )
+    if len(type_arguments) == 1:
+        return None, resolve_enum_type_name(type_arguments[0], enum_names)
+    if len(type_arguments) == 2:
+        key, value = type_arguments
+        return resolve_enum_type_name(key, enum_names), resolve_enum_type_name(value, enum_names)
+    return None, None

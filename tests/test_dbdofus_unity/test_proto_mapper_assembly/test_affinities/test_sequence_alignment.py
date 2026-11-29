@@ -35,6 +35,13 @@ def test_never_crosses_even_when_scores_reward_it() -> None:
         gap_penalty=_GAP_PENALTY,
     )
 
-    assert aligned in {((0, 1),), ((1, 0),), ((0, 0), (1, 1))}
-    obf_indexes = [obf_index for _, obf_index in aligned]
-    assert obf_indexes == sorted(obf_indexes)
+    assert aligned == ((0, 1),)
+
+
+def test_tied_matches_prefer_the_diagonal_during_backtracking() -> None:
+    assert align_sequences_monotonically(
+        non_obf_indexes=[0],
+        obf_indexes=[0, 1],
+        scores_matrix=np.zeros((1, 2)),
+        gap_penalty=_GAP_PENALTY,
+    ) == ((0, 1),)

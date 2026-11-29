@@ -22,13 +22,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
     DumpCSMessageField,
 )
 from DBDofusUnity.proto_mapper_assembly.interfaces.il2cpp_json import Il2CppJson, MethodDefinition
-from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import parse_enum_member_values
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import (
-    CORE_METHOD_DECLARATION_RE as _CORE_METHOD_DECLARATION_RE,
-)
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import (
-    canonicalize_csharp_method_declaration as _canonicalize_csharp_method_declaration,
-)
+from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import parse_enum_member_values, read_method_signatures
 from DBDofusUnity.proto_mapper_assembly.parsers.dump_cs_parser import load_tracking_types, parse_messages
 from scripts.mapping.ida_tracer.analysis import auto_wait_analysis
 from scripts.mapping.ida_tracer.core.function_inspector import cache_function_inspection
@@ -114,18 +108,7 @@ def select_methods_for_scanning(methods: list[MethodDefinition]) -> list[MethodD
 
 def build_core_method_signature_lookup(base_dir: Path) -> dict[int, str]:
     core_cs_path = base_dir / "cs" / "Core.cs"
-    if not core_cs_path.exists():
-        raise FileNotFoundError(str(core_cs_path))
-    result: dict[int, str] = {}
-    for raw_line in core_cs_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        matched = _CORE_METHOD_DECLARATION_RE.match(raw_line)
-        if matched is None:
-            continue
-        signature = _canonicalize_csharp_method_declaration(matched.group("declaration"))
-        if signature is None:
-            continue
-        result[int(matched.group("start"), 16)] = signature
-    return result
+    return read_method_signatures(core_cs_path)
 
 
 def scan_methods_for_accesses(
