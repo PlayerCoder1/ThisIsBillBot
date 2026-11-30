@@ -13,6 +13,7 @@ class AffinitySignalInputs:
     base_scores_matrix: np.ndarray
     obf_access_trace: AccessTraceDocument
     non_obf_access_trace: AccessTraceDocument
+    overridden_non_obf_classes: frozenset[str] = frozenset()
 
 
 class AffinityResult(NamedTuple):

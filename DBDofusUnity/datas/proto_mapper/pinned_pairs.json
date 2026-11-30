@@ -1,10 +1,6 @@
 {
   "pairs": [
     {
-      "obf": "jny",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Gamemap.MapMovementConfirmRequest"
-    },
-    {
       "obf": "jsq.jrh",
       "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.GameActionFightEvent.TeleportOnSameMap"
     },

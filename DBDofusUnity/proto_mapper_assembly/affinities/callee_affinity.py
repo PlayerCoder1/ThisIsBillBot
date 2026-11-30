@@ -18,6 +18,13 @@ def build_callee_affinity(signal_inputs: AffinitySignalInputs, /) -> AffinityRes
 
     obf_callees_by_cls = _collect_callees_by_cls(obf_access_trace)
     non_obf_callees_by_cls = _collect_callees_by_cls(non_obf_access_trace)
+    for signature in workspace.non_obf_signatures:
+        if signature.message_cls in signal_inputs.overridden_non_obf_classes:
+            non_obf_callees_by_cls[signature.message_cls] = Counter(
+                callee
+                for function_signature in signature.function_signatures
+                for callee in function_signature.stable_callees
+            )
 
     obf_classes = [signature.message_cls for signature in workspace.obf_signatures]
     non_obf_classes = [signature.message_cls for signature in workspace.non_obf_signatures]
@@ -60,7 +67,6 @@ def build_callee_affinity(signal_inputs: AffinitySignalInputs, /) -> AffinityRes
 
 
 def _collect_callees_by_cls(access_trace: AccessTraceDocument) -> dict[str, Counter[str]]:
-    """Read callees from traces because older signature overrides omit them."""
     callees_by_cls: dict[str, Counter[str]] = {}
     for traced_function in access_trace.functions_by_address.values():
         stable_callees = traced_function.stable_callees

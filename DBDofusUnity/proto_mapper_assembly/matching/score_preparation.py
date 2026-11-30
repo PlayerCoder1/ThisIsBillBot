@@ -96,6 +96,7 @@ def build_prepared_scores(
         base_scores_matrix=static_score_data.static_scores_matrix,
         obf_access_trace=inputs.obf_access_trace,
         non_obf_access_trace=inputs.non_obf_access_trace,
+        overridden_non_obf_classes=frozenset(inputs.signature_overrides_by_non_obf_cls),
     )
     for signal in _MASKED_AFFINITY_SIGNALS:
         affinity_matrix, applicable_mask = signal.build(signal_inputs)
