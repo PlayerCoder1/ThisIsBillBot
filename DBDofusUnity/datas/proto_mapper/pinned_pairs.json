@@ -1,86 +1,12 @@
 {
   "pairs": [
     {
-      "obf": "jsq.jrh",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.GameActionFightEvent.TeleportOnSameMap"
-    },
-    {
-      "obf": "kzo",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Common.EntityDisposition",
-      "field_mapping_by_obf": {
-        "gblc": "cell_id"
-      }
-    },
-    {
-      "obf": "jsq.jrn",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.GameActionFightEvent.PointsVariation",
-      "field_mapping_by_obf": {
-        "fwpj": "target_id"
-      }
-    },
-    {
-      "obf": "jsq.jre",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.GameActionFightEvent.LifePointsGain",
-      "field_mapping_by_obf": {
-        "fwnm": "delta",
-        "fwnn": "target_id"
-      }
-    },
-    {
-      "obf": "jsq",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.GameActionFightEvent",
-      "field_mapping_by_obf": {
-        "fwvp": "teleport_on_same_map"
-      }
-    },
-    {
       "obf": "iqn",
       "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Inventory.ObjectMovementEvent",
       "field_mapping_by_obf": {
         "fsmv": "object_uid",
         "fsmx": "position"
       }
-    },
-    {
-      "obf": "kbo",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Exchange.SellingConditions",
-      "field_mapping_by_obf": {
-        "fykq": "types"
-      }
-    },
-    {
-      "obf": "jug",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Fight.FightIsTurnReadyEvent",
-      "field_mapping_by_obf": {
-        "fxep": "character_id"
-      }
-    },
-    {
-      "obf": "klx",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Contact.ContactWarnOnPermanentDeathSetRequest",
-      "field_mapping_by_obf": {
-        "fzsb": "enable"
-      }
-    },
-    {
-      "obf": "kmj",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Contact.FriendSetWarnOnConnectionRequest",
-      "field_mapping_by_obf": {
-        "fzty": "enable"
-      }
-    },
-    {
-      "obf": "ldw",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Common.CharacterCharacteristicDetailedUsable",
-      "field_mapping_by_obf": {
-        "gcgg": "objects_and_mount_bonus",
-        "gcgm": "used",
-        "gcgl": "context_modification"
-      }
-    },
-    {
-      "obf": "iqu",
-      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Exchange.ObjectAveragePricesRequest"
     }
   ]
 }

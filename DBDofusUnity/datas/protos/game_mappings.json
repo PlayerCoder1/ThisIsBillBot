@@ -3813,7 +3813,7 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.BlockEvent.Success": {
-    "obf_msg_namespace": "ivg",
+    "obf_msg_namespace": "lrd",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.BlockListEvent": {
@@ -4024,7 +4024,7 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.UnBlockEvent.Success": {
-    "obf_msg_namespace": "lrd",
+    "obf_msg_namespace": "ivg",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.contact.UnBlockRequest": {
@@ -4914,7 +4914,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMountRequest": {
-    "obf_msg_namespace": "htz",
+    "obf_msg_namespace": "kcu",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMountStockStartedEvent": {
@@ -4922,10 +4922,8 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMountWithoutPaddockStartedEvent": {
-    "obf_msg_namespace": "kdg",
-    "field_mapping": {
-      "fyqw": "stabled_mounts"
-    }
+    "obf_msg_namespace": "jvl",
+    "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMountsPaddockAddedEvent": {
     "obf_msg_namespace": "kcz",
@@ -4956,10 +4954,8 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMultiCraftCrafterCanUseHisResourcesEvent": {
-    "obf_msg_namespace": "kdu",
-    "field_mapping": {
-      "fysp": "allowed"
-    }
+    "obf_msg_namespace": "kdg",
+    "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMultiCraftCrafterStartedEvent": {
     "obf_msg_namespace": "kdx",
@@ -4983,9 +4979,9 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeMultiCraftSetCrafterCanUseHisResourcesRequest": {
-    "obf_msg_namespace": "kdz",
+    "obf_msg_namespace": "kdu",
     "field_mapping": {
-      "fytg": "allow"
+      "fysp": "allow"
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeNpcShopStartedEvent": {
@@ -5096,10 +5092,8 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeObjectTransferTypeFromInventoryRequest": {
-    "obf_msg_namespace": "kea",
-    "field_mapping": {
-      "fytk": "object_type"
-    }
+    "obf_msg_namespace": "kdz",
+    "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeObjectUseInWorkshopRequest": {
     "obf_msg_namespace": "kct",
@@ -5255,8 +5249,10 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeStoppedEvent": {
-    "obf_msg_namespace": "keb",
-    "field_mapping": {}
+    "obf_msg_namespace": "kea",
+    "field_mapping": {
+      "fytk": "character_id"
+    }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ExchangeTaxCollectorEquipmentRequest": {
     "obf_msg_namespace": "kai",
@@ -5334,7 +5330,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ObjectAveragePricesErrorEvent": {
-    "obf_msg_namespace": "kcu",
+    "obf_msg_namespace": "keb",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.exchange.ObjectAveragePricesEvent": {
