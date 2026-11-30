@@ -15,7 +15,7 @@ def rekey_access_atom(
     """Keep unmapped offsets so positional access matching does not shift subsequent atoms."""
     if atom.field_offset is None:
         return atom
-    return _build_atom(atom, obf_to_non_obf_offset.get(atom.field_offset, atom.field_offset))
+    return atom.model_copy(update={"field_offset": obf_to_non_obf_offset.get(atom.field_offset, atom.field_offset)})
 
 
 def rekey_atom_list(
@@ -63,16 +63,6 @@ def dedupe_function_signatures(
     for function_sig in function_signatures:
         deduped.setdefault(function_sig.similarity_key, function_sig)
     return list(deduped.values())
-
-
-def _build_atom(atom: AccessAtomSignature, field_offset: int | None) -> AccessAtomSignature:
-    return AccessAtomSignature(
-        entry_type=atom.entry_type,
-        access_kind=atom.access_kind,
-        field_type_shape=atom.field_type_shape,
-        field_offset=field_offset,
-        index_in_function=atom.index_in_function,
-    )
 
 
 def _build_function(

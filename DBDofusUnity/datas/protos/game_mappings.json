@@ -7061,9 +7061,9 @@
   ".com.ankama.dofus.server.game.protocol.guild.mission.GuildMissionStatusEvent": {
     "obf_msg_namespace": "kgv",
     "field_mapping": {
-      "fzbu": "unavailable",
       "fzbs": "disabled",
-      "fzbt": "available"
+      "fzbt": "available",
+      "fzbu": "unavailable"
     }
   },
   ".com.ankama.dofus.server.game.protocol.guild.mission.GuildMissionStatusRequest": {
