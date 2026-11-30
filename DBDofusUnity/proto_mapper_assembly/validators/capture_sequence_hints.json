@@ -89,7 +89,6 @@
         "ContactWarnOnAchievementCompleteSetRequest",
         "FriendSetStatusShareRequest",
         "FriendSetWarnOnLevelGainRequest",
-        "ContactLookRequest",
         "ContactWarnOnPermanentDeathSetRequest",
         "GuildInformationRequest",
         "GuildInformationRequest",

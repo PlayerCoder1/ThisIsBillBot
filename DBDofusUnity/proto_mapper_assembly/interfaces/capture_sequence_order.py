@@ -1,3 +1,4 @@
+from bisect import bisect_left
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -21,22 +22,22 @@ class SequenceMessage:
 class Assignment:
     position: int
     obf_index: int
+    non_obf_index: int
 
 
 @dataclass(frozen=True)
 class BeamState:
     assignments: tuple[Assignment, ...]
-    used_obf_indexes: frozenset[int]
     objective: float
     order_evidence_count: int
-    evidenced_obf_indexes: frozenset[int]
+    strength_by_obf_index: Mapping[int, float]
     assigned_obf_indexes: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
 class OrderEvidence:
     confidences: tuple[float, ...]
-    evidenced_obf_indexes: frozenset[int]
+    strength_by_obf_index: Mapping[int, float]
 
 
 @dataclass(frozen=True)
@@ -87,22 +88,39 @@ class CaptureOrderIndex:
         before_by_session = self.capture_sequences_by_obf_index.get(before_index, {})
         after_by_session = self.capture_sequences_by_obf_index.get(after_index, {})
         session_scores = [
-            _ordered_pair_count(before_sequences, after_sequences)
-            / (len(before_sequences) * len(after_sequences))
+            _local_order_confidence(before_sequences, after_sequences)
             # Sort to keep floating-point accumulation deterministic across processes.
             for session_id in sorted(before_by_session.keys() & after_by_session.keys())
             if (before_sequences := before_by_session[session_id])
             and (after_sequences := after_by_session[session_id])
         ]
-        confidence = sum(session_scores) / len(session_scores) if session_scores else None
+        confidence = (sum(session_scores) + 0.5) / (len(session_scores) + 1) if session_scores else None
         self.confidence_by_obf_pair[pair_key] = confidence
         return confidence
 
 
-def _ordered_pair_count(before_sequences: tuple[int, ...], after_sequences: tuple[int, ...]) -> int:
-    """Count ordered capture pairs; both inputs must be sorted."""
-    at_or_before_count: np.ndarray = np.searchsorted(after_sequences, before_sequences, side="right")
-    return len(before_sequences) * len(after_sequences) - int(at_or_before_count.sum())
+def _local_order_confidence(before: tuple[int, ...], after: tuple[int, ...]) -> float:
+    if len(before) < len(after):
+        return _nearest_follows_fraction(before, after)
+    if len(after) < len(before):
+        return 1.0 - _nearest_follows_fraction(after, before)
+    return (_nearest_follows_fraction(before, after) + 1.0 - _nearest_follows_fraction(after, before)) / 2
+
+
+def _nearest_follows_fraction(anchors: tuple[int, ...], candidates: tuple[int, ...]) -> float:
+    score = 0.0
+    for anchor in anchors:
+        right = bisect_left(candidates, anchor)
+        if right < len(candidates) and candidates[right] == anchor:
+            score += 0.5
+            continue
+        distance_before = anchor - candidates[right - 1] if right else float("inf")
+        distance_after = candidates[right] - anchor if right < len(candidates) else float("inf")
+        if distance_after < distance_before:
+            score += 1.0
+        elif distance_after == distance_before:
+            score += 0.5
+    return score / len(anchors)
 
 
 @dataclass(frozen=True)
@@ -136,8 +154,10 @@ class OrderContext:
         self, *, position: int, candidate_index: int, assignments: tuple[Assignment, ...]
     ) -> OrderEvidence:
         confidences: list[float] = []
-        evidenced_obf_indexes: set[int] = set()
+        strength_by_obf_index: dict[int, float] = {}
         for assignment in assignments:
+            if assignment.obf_index == candidate_index:
+                continue
             before_index, after_index = (
                 (assignment.obf_index, candidate_index)
                 if assignment.position < position
@@ -146,7 +166,10 @@ class OrderContext:
             confidence = self.order_confidence(before_index=before_index, after_index=after_index)
             if confidence is not None:
                 confidences.append(confidence)
-                evidenced_obf_indexes.update((before_index, after_index))
+                strength = 2.0 * confidence - 1.0
+                if strength > 0.0:
+                    for index in (before_index, after_index):
+                        strength_by_obf_index[index] = max(strength_by_obf_index.get(index, 0.0), strength)
         return OrderEvidence(
-            confidences=tuple(confidences), evidenced_obf_indexes=frozenset(evidenced_obf_indexes)
+            confidences=tuple(confidences), strength_by_obf_index=strength_by_obf_index
         )

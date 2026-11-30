@@ -5,7 +5,6 @@ from typing import Literal, NamedTuple, TypeGuard, override
 from pydantic import BaseModel, RootModel, model_validator
 
 from DBDofusUnity.proto_mapper_assembly.field_mapping.operand_provenance import OperandObservation
-
 from DBDofusUnity.proto_mapper_assembly.interfaces.counter_profile import CounterProfile
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
     DeclaredFieldShape,
@@ -230,7 +229,6 @@ class FieldAccessSignatures(BaseModel):
     field_key: FieldKey
     field_type_shape: CompactFieldTypeShape
     accesses: list[AccessAtomSignature]
-    # Missing traces are unknown evidence, not empty accesses; exclude this flag from similarity keys.
     is_traced: bool = True
 
     @property
