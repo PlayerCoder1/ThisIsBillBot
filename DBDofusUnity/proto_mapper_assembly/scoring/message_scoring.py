@@ -10,8 +10,15 @@ from DBDofusUnity.proto_mapper_assembly.helpers.proto_helpers import (
     build_types_by_short_name,
     resolve_child_message_cls,
 )
-from DBDofusUnity.proto_mapper_assembly.interfaces.assembly_access import AccessTraceDocument, MessageAccessSignature
-from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DeclaredFieldShape, DumpCSMessage, DumpCSMessageField
+from DBDofusUnity.proto_mapper_assembly.interfaces.assembly_access import (
+    AccessTraceDocument,
+    MessageAccessSignature,
+)
+from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
+    DeclaredFieldShape,
+    DumpCSMessage,
+    DumpCSMessageField,
+)
 from DBDofusUnity.proto_mapper_assembly.interfaces.enum_mapping import EnumSignatureEntry
 from DBDofusUnity.proto_mapper_assembly.scoring.enum_similarity import (
     EnumSimilarityContext,
@@ -58,7 +65,9 @@ class StructureSimilarityContext:
     )
 
     @cached_property
-    def compare_shallow_shapes(self) -> Callable[[tuple[DeclaredFieldShape, ...], tuple[DeclaredFieldShape, ...]], float]:
+    def compare_shallow_shapes(
+        self,
+    ) -> Callable[[tuple[DeclaredFieldShape, ...], tuple[DeclaredFieldShape, ...]], float]:
         return lru_cache(maxsize=32_768)(_compare_shallow_shapes)
 
     @cached_property
@@ -133,11 +142,7 @@ class StructureHardening:
     declared_shape_weight: float = _STRUCTURE_DECLARED_SHAPE_WEIGHT
 
     def apply(self, raw_structure: float) -> float:
-        blended = (
-            self.live_alignment_weight * raw_structure
-            + self.declared_shape_weight * self.declared_shape_score
-        )
-        return blended * self.oneof_factor
+        return raw_structure * self.oneof_factor
 
 
 def build_structure_hardening(
@@ -264,9 +269,7 @@ def _assembly_similarity_data(
     return AssemblySimilarityData(function_similarity=function_score, fields_similarity=field_score)
 
 
-def _function_similarity(
-    left: MessageAccessSignature, right: MessageAccessSignature
-) -> float:
+def _function_similarity(left: MessageAccessSignature, right: MessageAccessSignature) -> float:
     left_keys = left.function_similarity_keys
     right_keys = right.function_similarity_keys
     if len(left_keys) <= 1 or len(right_keys) <= 1:

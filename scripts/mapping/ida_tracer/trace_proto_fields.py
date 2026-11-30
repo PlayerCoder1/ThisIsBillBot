@@ -75,6 +75,7 @@ from scripts.mapping.ida_tracer.state.builders import (
     build_initial_stack_state,
 )
 from scripts.mapping.ida_tracer.state.interproc import InterproceduralContext
+from scripts.mapping.ida_tracer.tracing.container_initialization import build_empty_container_store_addresses
 from scripts.mapping.ida_tracer.tracing.enum_tracer import (
     build_class_candidates_by_ea,
     find_enum_switch_func_addrs,
@@ -129,6 +130,7 @@ def scan_methods_for_accesses(
     core_method_signature_lookup: dict[int, str],
     function_scan_cache: FunctionScanCache,
     do_canonicalize_to_long_name: bool,
+    empty_container_store_addresses: frozenset[int],
 ) -> dict[str, FunctionAccessInfo]:
     result: dict[str, FunctionAccessInfo] = {}
     resolved_core_method_signature_lookup = core_method_signature_lookup or {}
@@ -212,6 +214,7 @@ def scan_methods_for_accesses(
             initial_heap_state=initial_heap_state,
             interprocedural_context=interprocedural_context,
             function_scan_cache=resolved_function_scan_cache,
+            empty_container_store_addresses=empty_container_store_addresses,
         )
         entries.extend(
             collect_handler_registration_accesses(
@@ -296,6 +299,9 @@ def main() -> None:
     callee_identity_lookup = build_callee_identity_lookup(il2cpp.address_map.method_definitions)
     print("Builded lookup")
     function_scan_cache: FunctionScanCache = {}
+    empty_container_store_addresses = build_empty_container_store_addresses(
+        il2cpp.address_map, proto_message_type_lookup, proto_fields_by_class_and_offset, function_scan_cache
+    )
 
     result = scan_methods_for_accesses(
         methods=selected_methods,
@@ -315,6 +321,7 @@ def main() -> None:
         function_scan_cache=function_scan_cache,
         proto_long_name_by_alias=proto_long_name_by_alias,
         do_canonicalize_to_long_name=base_dir.name == "non_obf",
+        empty_container_store_addresses=empty_container_store_addresses,
     )
     print("Building enums accesses")
     dump_cs_code = Path(base_dir / "cs" / "Ankama.Dofus.Protocol.Game.cs").read_text(

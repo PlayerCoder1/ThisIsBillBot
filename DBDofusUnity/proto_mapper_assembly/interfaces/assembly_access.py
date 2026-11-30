@@ -285,7 +285,6 @@ class MessageAccessSignature(BaseModel):
 
     @cached_property
     def function_similarity_keys(self) -> tuple[FunctionSimilarityKey, ...]:
-        # Deduplicate IL2CPP aliases in stable order: set iteration would change assignment tie-breaks.
         return tuple(dict.fromkeys(sig.similarity_key for sig in self.function_signatures))
 
     @cached_property

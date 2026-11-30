@@ -83,6 +83,7 @@ class _ScanLookups:
     typeinfo_lookup: dict[int, str]
     methodinfo_get_enumerator_lookup: dict[int, str]
     ienumerator_typeinfo_lookup: dict[int, str]
+    empty_container_store_addresses: frozenset[int]
 
 
 def scan_function_instructions(
@@ -100,6 +101,7 @@ def scan_function_instructions(
     initial_heap_state: HeapState | None = None,
     interprocedural_context: InterproceduralContext | None = None,
     function_scan_cache: FunctionScanCache | None = None,
+    empty_container_store_addresses: frozenset[int] = frozenset(),
 ) -> list[AccessEntry]:
     initial_state = AnalysisState(
         reg_state=dict(initial_reg_state),
@@ -125,6 +127,7 @@ def scan_function_instructions(
         typeinfo_lookup,
         resolved_methodinfo_lookup,
         resolved_ienumerator_typeinfo_lookup,
+        empty_container_store_addresses,
     )
     return _scan_function_instructions(
         func, initial_state, lookups, resolved_interprocedural_context, function_scan_cache
@@ -368,12 +371,13 @@ def _process_instruction(
         collected.extend(comparison_entries)
     if collect_entries:
         collected.extend(
-            collect_instruction_field_accesses(
-                insn,
-                ea,
-                state.reg_state,
-                lookups.proto_fields_by_class_and_offset,
+            entry
+            for entry in collect_instruction_field_accesses(
+                insn, ea, state.reg_state, lookups.proto_fields_by_class_and_offset
             )
+            if ea not in lookups.empty_container_store_addresses
+            or entry.type != "field"
+            or entry.access_kind != "write"
         )
     if mnemonic in {"mov", "movzx", "movsxd"}:
         update_register_state_for_mov(
