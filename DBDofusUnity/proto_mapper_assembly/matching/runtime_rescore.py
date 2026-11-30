@@ -43,6 +43,9 @@ def build_runtime_rescored_scores(
     rescored_matrix = np.array(scores_matrix, copy=True)
     runtime_confidence_by_pair: dict[MatchPairKey, float] = {}
     rejected_candidate_indexes: list[RuntimeCandidateIndexes] = []
+    if not run_config.runtime_data_store.content_by_name.root:
+        return RuntimeRescoredScores(rescored_matrix, runtime_confidence_by_pair, rejected_candidate_indexes)
+
     field_mapping_context = FieldMappingContext(
         score_by_pair=build_lazy_score_by_pair_lookup_from_matrix(
             workspace=workspace, scores_matrix=scores_matrix
@@ -110,10 +113,8 @@ def _iter_runtime_candidate_indexes(
         best_score = float(obf_scores.max())
         if best_score <= 0.0:
             continue
-        ranked_non_obf_indexes = np.argsort(obf_scores)[::-1]
-        for candidate_rank, non_obf_index_value in enumerate(
-            ranked_non_obf_indexes[:_RUNTIME_MAX_CANDIDATE_COUNT]
-        ):
+        ranked_non_obf_indexes = _top_runtime_indexes(obf_scores)
+        for candidate_rank, non_obf_index_value in enumerate(ranked_non_obf_indexes):
             non_obf_index = int(non_obf_index_value)
             candidate_score = float(obf_scores[non_obf_index])
             if candidate_score <= 0.0:
@@ -125,6 +126,21 @@ def _iter_runtime_candidate_indexes(
                 continue
             candidate_indexes.append(RuntimeCandidateIndexes(non_obf_index, obf_index))
     return tuple(candidate_indexes)
+
+
+def _top_runtime_indexes(scores: np.ndarray) -> np.ndarray:
+    limit = _RUNTIME_MAX_CANDIDATE_COUNT
+    if scores.size > limit:
+        partition = np.argpartition(scores, -(limit + 1))
+        candidates = partition[-limit:]
+        ranked = candidates[np.argsort(scores[candidates])[::-1]]
+        ranked_scores = scores[ranked]
+        if ranked_scores[-1] > scores[partition[-limit - 1]] and np.all(
+            ranked_scores[:-1] > ranked_scores[1:]
+        ):
+            return ranked
+
+    return np.argsort(scores)[::-1][:limit]
 
 
 def _apply_runtime_confidence_score(*, static_similarity: float, runtime_confidence: float | None) -> float:

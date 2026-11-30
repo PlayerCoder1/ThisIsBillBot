@@ -1,3 +1,5 @@
+from collections import Counter
+
 from tests.fixtures.proto_mapper.enum_builders import enum_entry
 from tests.fixtures.proto_mapper.field_builders import (
     enum_field,
@@ -11,6 +13,7 @@ from tests.fixtures.proto_mapper.shapes import (
 )
 from tests.fixtures.proto_mapper.signatures import (
     access_atom,
+    builder_function_access_signature,
     builder_structure_similarity_context,
     field_access_signature,
 )
@@ -21,9 +24,11 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCS
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum
 from DBDofusUnity.proto_mapper_assembly.scoring.message_scoring import (
     compute_structure_score,
+    shallow_structure_score,
 )
 from DBDofusUnity.proto_mapper_assembly.scoring.signature_scoring import (
     field_signature_similarity,
+    function_similarity_from_keys,
 )
 
 
@@ -61,6 +66,42 @@ class TestFieldEvidenceSimilarity:
 
 
 class TestAssemblyAccessSimilarity:
+    def test_function_scores_use_internal_accesses_and_size(self) -> None:
+        left = builder_function_access_signature(size=200).similarity_key
+        right = builder_function_access_signature(size=100, foreign_access_summary=["field"]).model_copy(
+            update={"opcode_histogram": Counter({"mov": 3, "call": 2})}
+        ).similarity_key
+        assert function_similarity_from_keys(left, right) == 0.95 + 0.05 * 0.5
+        traced = builder_function_access_signature(size=100, self_accesses=[access_atom()]).similarity_key
+        assert function_similarity_from_keys(left, traced) == 0.05 * 0.5
+
+    def test_shallow_structure_preserves_numeric_and_oneof_distinctions(self) -> None:
+        field = scalar_field("value_", 0x10)
+
+        def signature(name: str, *fields: DumpCSMessageField) -> MessageAccessSignature:
+            return message_signature(
+                name,
+                declared_field_signatures=[],
+                dump_cs_msg=DumpCSMessage(file_descriptor="FD", name=name, fields=list(fields)),
+                live_field_keys=frozenset(part.field_key for part in fields),
+            )
+
+        left = signature("Left", field)
+        cases = (
+            (signature("Same", field), 1.0),
+            (signature("Long", field.model_copy(update={"normalized_type": "long"})), 0.5),
+            (signature("Oneof", field.model_copy(update={"oneof_group_name": "group"})), 0.0),
+            (signature("Empty"), 0.0),
+        )
+        context = builder_structure_similarity_context(
+            left_signatures=[left], right_signatures=[candidate for candidate, _ in cases]
+        )
+        for right, expected in cases:
+            assert shallow_structure_score(left, right) == expected
+            assert shallow_structure_score(left, right, context=context) == expected
+        empty = cases[-1][0]
+        assert shallow_structure_score(empty, empty, context=context) == 1.0
+
     def test_field_signature_similarity_ignores_duplicate_alias_accesses(self) -> None:
         left = field_access_signature(
             field_offset=24,

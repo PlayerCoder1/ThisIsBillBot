@@ -1,6 +1,7 @@
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from heapq import nsmallest
 from math import exp, log
 
 import numpy as np
@@ -24,7 +25,9 @@ _BEAM_WIDTH = 128
 _MIN_SEQUENCE_MESSAGE_COUNT = 2
 _SUPPORT_TEMPERATURE = 4.0
 _MIN_MULTIPLIER = 0.90
-_MULTIPLIER_SPREAD = 0.25
+_ORDER_MULTIPLIER_SPREAD = 0.20
+_SUPPORT_MULTIPLIER_SPREAD = 0.25
+_WINDOW_SUPPORT = 0.5
 _MAX_COMPETITOR_PENALTY = 0.75
 
 
@@ -42,7 +45,6 @@ def apply_capture_sequence_order_scores(
         capture_order_index=capture_order_index,
     )
     supports_by_cell: dict[Cell, list[float]] = defaultdict(list)
-    non_obf_indexes_by_window_obf_index: defaultdict[int, set[int]] = defaultdict(set)
     for sequence in capture_sequence_hints_config.sequences:
         messages = tuple(
             SequenceMessage(position=position, message_cls=message_cls, non_obf_index=non_obf_index)
@@ -60,7 +62,8 @@ def apply_capture_sequence_order_scores(
                 and not context.is_pinned_non_obf(message.message_cls)
                 and not context.is_pinned_obf(window_candidate_indexes[0])
             ):
-                non_obf_indexes_by_window_obf_index[window_candidate_indexes[0]].add(message.non_obf_index)
+                cell = (message.non_obf_index, window_candidate_indexes[0])
+                supports_by_cell[cell].append(_WINDOW_SUPPORT)
         for cell, support in _sequence_supports_by_cell(
             context=context,
             messages=messages,
@@ -70,9 +73,6 @@ def apply_capture_sequence_order_scores(
             supports_by_cell[cell].append(support)
 
     _apply_support_to_scores(context=context, supports_by_cell=supports_by_cell)
-    _apply_sole_window_candidates(
-        context=context, non_obf_indexes_by_window_obf_index=non_obf_indexes_by_window_obf_index
-    )
 
 
 def _sequence_supports_by_cell(
@@ -109,10 +109,10 @@ def _sequence_supports_by_cell(
     for state in states:
         support = exp(min(0.0, (state.objective - best_objective) * _SUPPORT_TEMPERATURE))
         for assignment in state.assignments:
-            if assignment.obf_index not in state.evidenced_obf_indexes:
+            if (strength := state.strength_by_obf_index.get(assignment.obf_index)) is None:
                 continue
             cell = (non_obf_index_by_position[assignment.position], assignment.obf_index)
-            supports_by_cell[cell] = max(supports_by_cell.get(cell, 0.0), support)
+            supports_by_cell[cell] = max(supports_by_cell.get(cell, 0.0), support * strength)
     return supports_by_cell
 
 
@@ -124,10 +124,9 @@ def _build_sequence_beam(
     beam = (
         BeamState(
             assignments=(),
-            used_obf_indexes=frozenset(),
             objective=0.0,
             order_evidence_count=0,
-            evidenced_obf_indexes=frozenset(),
+            strength_by_obf_index={},
         ),
     )
     for message, candidate_indexes in message_candidates:
@@ -138,40 +137,60 @@ def _build_sequence_beam(
             assert candidate_score > 0.0
             log_score_by_candidate[candidate_index] = log(candidate_score)
 
-        expanded_states: list[BeamState] = []
-        for state in beam:
-            for candidate_index in candidate_indexes:
-                if candidate_index in state.used_obf_indexes:
-                    continue
-                evidence = context.order_evidence(
-                    position=message.position,
-                    candidate_index=candidate_index,
-                    assignments=state.assignments,
-                )
-                order_multiplier = 1.0
-                if evidence.confidences:
-                    confidence = sum(evidence.confidences) / len(evidence.confidences)
-                    order_multiplier = _MIN_MULTIPLIER + confidence * _MULTIPLIER_SPREAD
-                expanded_states.append(
-                    BeamState(
-                        assignments=(
-                            *state.assignments,
-                            Assignment(position=message.position, obf_index=candidate_index),
-                        ),
-                        used_obf_indexes=state.used_obf_indexes | {candidate_index},
-                        objective=(
-                            state.objective + log_score_by_candidate[candidate_index] + log(order_multiplier)
-                        ),
-                        order_evidence_count=state.order_evidence_count + len(evidence.confidences),
-                        evidenced_obf_indexes=state.evidenced_obf_indexes | evidence.evidenced_obf_indexes,
-                        assigned_obf_indexes=(*state.assigned_obf_indexes, candidate_index),
-                    )
-                )
-        if not expanded_states:
+        beam = tuple(
+            nsmallest(
+                _BEAM_WIDTH,
+                _expand_beam(context, beam, message, log_score_by_candidate),
+                key=lambda state: (-state.objective, state.assigned_obf_indexes),
+            )
+        )
+        if not beam:
             return ()
-        expanded_states.sort(key=lambda state: (-state.objective, state.assigned_obf_indexes))
-        beam = tuple(expanded_states[:_BEAM_WIDTH])
     return beam
+
+
+def _expand_beam(
+    context: OrderContext,
+    beam: tuple[BeamState, ...],
+    message: SequenceMessage,
+    log_score_by_candidate: Mapping[int, float],
+) -> Iterator[BeamState]:
+    for state in beam:
+        for candidate_index, log_score in log_score_by_candidate.items():
+            if any(
+                (assignment.non_obf_index == message.non_obf_index)
+                != (assignment.obf_index == candidate_index)
+                for assignment in state.assignments
+            ):
+                continue
+            if candidate_index in state.assigned_obf_indexes:
+                log_score = 0.0
+            evidence = context.order_evidence(
+                position=message.position,
+                candidate_index=candidate_index,
+                assignments=state.assignments,
+            )
+            order_multiplier = 1.0
+            if evidence.confidences:
+                confidence = sum(evidence.confidences) / len(evidence.confidences)
+                order_multiplier = _MIN_MULTIPLIER + confidence * _ORDER_MULTIPLIER_SPREAD
+            strength_by_obf_index = dict(state.strength_by_obf_index)
+            for index, strength in evidence.strength_by_obf_index.items():
+                strength_by_obf_index[index] = max(strength_by_obf_index.get(index, 0.0), strength)
+            yield BeamState(
+                assignments=(
+                    *state.assignments,
+                    Assignment(
+                        position=message.position,
+                        obf_index=candidate_index,
+                        non_obf_index=message.non_obf_index,
+                    ),
+                ),
+                objective=(state.objective + log_score + log(order_multiplier)),
+                order_evidence_count=state.order_evidence_count + len(evidence.confidences),
+                strength_by_obf_index=strength_by_obf_index,
+                assigned_obf_indexes=(*state.assigned_obf_indexes, candidate_index),
+            )
 
 
 def _get_candidate_indexes(
@@ -240,7 +259,8 @@ def _build_window_candidates_by_position(
                 _has_sequence_strictly_between(
                     sequences_by_session.get(session_id, ()), lower=lower, upper=upper
                 )
-                for session_id, (lower, upper) in bounds_by_session.items()
+                for session_id, windows in bounds_by_session.items()
+                for lower, upper in windows
             )
         ]
         window_indexes.sort(key=lambda obf_index: scores_row[obf_index], reverse=True)
@@ -258,8 +278,7 @@ def _window_bounds_by_session(
     context: OrderContext,
     position: int,
     anchor_obf_index_by_position: Mapping[int, int],
-) -> dict[str, tuple[int, int]]:
-    """Use the closest anchor occurrences because anchors can repeat within a session."""
+) -> dict[str, tuple[tuple[int, int], ...]]:
     before_position = max(
         (anchor for anchor in anchor_obf_index_by_position if anchor < position), default=None
     )
@@ -271,16 +290,18 @@ def _window_bounds_by_session(
     captures = context.capture_sequences_by_obf_index
     before_by_session = captures.get(anchor_obf_index_by_position[before_position], {})
     after_by_session = captures.get(anchor_obf_index_by_position[after_position], {})
-    bounds_by_session: dict[str, tuple[int, int]] = {}
+    bounds_by_session: dict[str, tuple[tuple[int, int], ...]] = {}
     for session_id in before_by_session.keys() & after_by_session.keys():
         before_sequences = before_by_session[session_id]
-        upper_bound = min(
-            (sequence for sequence in after_by_session[session_id] if sequence > min(before_sequences)),
-            default=None,
-        )
-        if upper_bound is not None:
-            lower_bound = max(sequence for sequence in before_sequences if sequence < upper_bound)
-            bounds_by_session[session_id] = (lower_bound, upper_bound)
+        windows: list[tuple[int, int]] = []
+        lower_index = 0
+        for upper in after_by_session[session_id]:
+            end = bisect_left(before_sequences, upper, lo=lower_index)
+            if end > lower_index:
+                windows.append((before_sequences[end - 1], upper))
+            lower_index = end
+        if windows:
+            bounds_by_session[session_id] = tuple(windows)
     return bounds_by_session
 
 
@@ -300,21 +321,5 @@ def _apply_support_to_scores(*, context: OrderContext, supports_by_cell: Mapping
         context.scores_matrix[:, candidate_index] *= 1.0 - unsupported_share * _MAX_COMPETITOR_PENALTY
         for non_obf_index, support in support_by_non_obf.items():
             context.scores_matrix[non_obf_index, candidate_index] *= (
-                _MIN_MULTIPLIER + support * _MULTIPLIER_SPREAD
+                _MIN_MULTIPLIER + support * _SUPPORT_MULTIPLIER_SPREAD
             )
-
-
-def _apply_sole_window_candidates(
-    *, context: OrderContext, non_obf_indexes_by_window_obf_index: Mapping[int, set[int]]
-) -> None:
-    """Reserve sole candidates' rows and columns; a score boost cannot overcome package drift."""
-    for obf_index, non_obf_indexes in non_obf_indexes_by_window_obf_index.items():
-        if len(non_obf_indexes) != 1:
-            continue
-        non_obf_index = next(iter(non_obf_indexes))
-        retained_score = float(context.scores_matrix[non_obf_index, obf_index])
-        if retained_score <= 0.0:
-            continue
-        context.scores_matrix[:, obf_index] = 0.0
-        context.scores_matrix[non_obf_index, :] = 0.0
-        context.scores_matrix[non_obf_index, obf_index] = retained_score

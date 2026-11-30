@@ -4,6 +4,7 @@ import pytest
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum
 from DBDofusUnity.proto_mapper_assembly.parsers._message_body_scan import scan_message_body
+from tests.fixtures.pytest_proto_mapper import csharp_body
 
 
 class FieldCase(NamedTuple):
@@ -50,7 +51,7 @@ class TestScanMessageBody:
         ],
     )
     def test_parses_supported_instance_fields(self, case: FieldCase) -> None:
-        fields = scan_message_body(case.declaration).fields
+        fields = scan_message_body(*csharp_body(case.declaration)).fields
 
         assert len(fields) == 1
         assert fields[0].category == case.category
@@ -59,7 +60,7 @@ class TestScanMessageBody:
         assert fields[0].memory_offset == case.memory_offset
 
     def test_infrastructure_field_is_excluded(self) -> None:
-        fields = scan_message_body("private UnknownFieldSet _unknownFields; // 0x10").fields
+        fields = scan_message_body(*csharp_body("private UnknownFieldSet _unknownFields; // 0x10")).fields
         assert fields == []
 
     def test_internal_fields_are_marked_non_proto_without_field_number_markers(self) -> None:
@@ -69,7 +70,7 @@ class TestScanMessageBody:
             "    private int value_; // 0x1c\n"
             "    private bool flag_; // 0x20\n"
         )
-        fields = scan_message_body(code).fields
+        fields = scan_message_body(*csharp_body(code)).fields
         by_name = {field.field_name: field for field in fields}
         assert by_name["_hasBits0"].is_proto_field is False
         assert by_name["value_"].is_proto_field is True

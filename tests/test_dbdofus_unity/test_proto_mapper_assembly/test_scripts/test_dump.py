@@ -82,6 +82,11 @@ class TestDumpScript:
         ) -> None:
             il2cpp_calls.append((game_assembly_path, metadata_path, output_folder))
             self._write_dump_cs(output_folder)
+            (output_folder / "cs" / "Core.cs").write_text("class Core {}", encoding="utf-8")
+            (output_folder / "cs" / "__Generated.cs").write_text("", encoding="utf-8")
+            (output_folder / "il2cpp.json").write_text("{}", encoding="utf-8")
+            (output_folder / "dll").mkdir()
+            (output_folder / "dll" / "Ankama.Dofus.Protocol.Game.dll").write_bytes(b"shim")
 
         def fake_run_protodec(assembly_path: Path, proto_output: Path) -> None:
             protodec_calls.append((assembly_path, proto_output))
@@ -116,11 +121,19 @@ class TestDumpScript:
         ):
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
 
-        assert il2cpp_calls == [(obf_dir / "GameAssembly.dll", obf_dir / "global-metadata.dat", obf_dir)]
+        [(assembly, metadata, staging)] = il2cpp_calls
+        assert assembly == obf_dir / "GameAssembly.dll"
+        assert metadata == obf_dir / "global-metadata.dat"
+        assert staging != obf_dir
         assert protodec_calls == [
-            (obf_dir / "dll" / "Ankama.Dofus.Protocol.Game.dll", obf_dir / "game_messages.proto")
+            (staging / "dll" / "Ankama.Dofus.Protocol.Game.dll", obf_dir / "game_messages.proto")
         ]
-        assert protoc_calls == [(obf_dir / "game_messages.proto", obf_dir)]
+        assert not protoc_calls
+        assert (obf_dir / dump_script.PROTOCOL_GAME_DUMP_CS_RELATIVE_PATH).is_file()
+        assert (obf_dir / "cs" / "Core.cs").is_file()
+        assert (obf_dir / "il2cpp.json").is_file()
+        assert not (obf_dir / "cs" / "__Generated.cs").exists()
+        assert not (obf_dir / "dll").exists()
         assert ida_calls == [
             {
                 "use_non_obf": False,
@@ -156,23 +169,43 @@ class TestDumpScript:
         run_pipeline_mock.assert_not_called()
         assert "aB" in pinned_pairs_path.read_text(encoding="utf-8")
 
-    def test_update_protos_clears_mapping_inputs_and_runs_the_pipeline_on_the_live_workspace(
-        self, tmp_path: Path
+    @pytest.mark.parametrize("use_obf", [True, False])
+    def test_update_protos_retains_only_tracer_inputs_on_the_live_workspace(
+        self, tmp_path: Path, use_obf: bool
     ) -> None:
         game_assembly = tmp_path / "GameAssembly.dll"
         game_assembly.write_bytes(b"dll-bytes")
+        output_folder = tmp_path / "dump"
+        proto_output = tmp_path / "protos"
+        kept_names = {"Ankama.Dofus.Protocol.Game.cs", "Ankama.Dofus.Protocol.Connection.cs", "Core.cs"}
+        inspector_outputs: list[Path] = []
 
-        def fake_run_protodec(_assembly_path: Path, proto_output: Path) -> None:
-            proto_output.parent.mkdir(parents=True, exist_ok=True)
-            proto_output.write_text('syntax = "proto3";', encoding="utf-8")
+        def fake_run_il2cpp_inspector(_dll: Path, _metadata: Path, staging: Path) -> None:
+            inspector_outputs.append(staging)
+            (staging / "cs").mkdir()
+            for name in kept_names | {"Unity.cs", "Ankama.Dofus.Protocol.Extra.cs"}:
+                (staging / "cs" / name).write_text("class Example {}", encoding="utf-8")
+            (staging / "il2cpp.json").write_text("{}", encoding="utf-8")
+            (staging / "il2cpp.py").touch()
+            (staging / "dll").mkdir()
+            (staging / "dll" / "Ankama.Dofus.Protocol.Game.dll").touch()
+            (staging / "dll" / "Google.Protobuf.dll").touch()
+
+        def fake_run_protodec(assembly_path: Path, _proto_output: Path) -> None:
+            assert assembly_path.is_file()
+            assert assembly_path.with_name("Google.Protobuf.dll").is_file()
 
         with (
-            patch.object(dump_script, "OBFUSCATED_DATA_DIR", tmp_path / "obf"),
+            patch.object(dump_script, "OBFUSCATED_DATA_DIR", output_folder),
+            patch.object(dump_script, "NON_OBFUSCATED_DATA_DIR", output_folder),
             patch.object(dump_script, "OBF_GAME_ASSEMBLY_DLL", game_assembly),
+            patch.object(dump_script, "NON_OBF_GAME_ASSEMBLY_DLL", game_assembly),
             patch.object(dump_script, "OBF_IL2CPP_METADATA_FILE", tmp_path / "global-metadata.dat"),
-            patch.object(dump_script, "OBF_PROTO_OUTPUT", tmp_path / "protos"),
+            patch.object(dump_script, "NON_OBF_IL2CPP_METADATA_FILE", tmp_path / "global-metadata.dat"),
+            patch.object(dump_script, "OBF_PROTO_OUTPUT", proto_output),
+            patch.object(dump_script, "NON_OBF_PROTO_OUTPUT", proto_output),
             patch.object(dump_script, "OBF_GAME_SNAPSHOTS_DIR", tmp_path / "snapshots"),
-            patch.object(dump_script, "run_il2cpp_inspector", side_effect=self._fake_il2cpp_inspector),
+            patch.object(dump_script, "run_il2cpp_inspector", side_effect=fake_run_il2cpp_inspector),
             patch.object(dump_script, "run_protodec", side_effect=fake_run_protodec),
             patch.object(dump_script, "gen_python_from_protoc"),
             patch.object(dump_script, "run_ida_script"),
@@ -181,10 +214,21 @@ class TestDumpScript:
             patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
             patch.object(dump_script, "_clear_mapping_inputs_before_pipeline") as clear_mock,
         ):
-            dump_script.update_protos(use_obf=True)
+            dump_script.update_protos(use_obf=use_obf)
 
-        clear_mock.assert_called_once_with()
-        run_pipeline_mock.assert_called_once_with(do_load_pinned_pair=True)
+        [staging] = inspector_outputs
+        assert staging != output_folder
+        assert not staging.exists()
+        assert {path.name for path in (output_folder / "cs").iterdir()} == kept_names
+        assert (output_folder / "il2cpp.json").is_file()
+        assert not (output_folder / "il2cpp.py").exists()
+        assert not (output_folder / "dll").exists()
+        if use_obf:
+            clear_mock.assert_called_once_with()
+            run_pipeline_mock.assert_called_once_with(do_load_pinned_pair=True)
+        else:
+            clear_mock.assert_not_called()
+            run_pipeline_mock.assert_not_called()
 
     def test_update_protos_skips_redumping_when_game_assembly_is_unchanged(self, tmp_path: Path) -> None:
         obf_dir = tmp_path / "20_05_2026"
@@ -237,6 +281,24 @@ class TestDumpScript:
         assert il2cpp_mock.call_count == 2
         assert ida_mock.call_count == 2
 
+    def test_missing_export_keeps_previous_dump_and_mtime(self, tmp_path: Path) -> None:
+        self._write_dump_cs(tmp_path, "previous dump")
+        (tmp_path / "GameAssembly.dll").write_bytes(b"new assembly")
+        marker = tmp_path / dump_script.GAME_ASSEMBLY_MARKER_NAME
+        marker.write_text("0", encoding="utf-8")
+        (tmp_path / "game_messages.proto").write_text("previous proto", encoding="utf-8")
+
+        with (
+            patch.object(dump_script, "run_il2cpp_inspector"),
+            patch.object(dump_script, "run_protodec"),
+            pytest.raises(FileNotFoundError, match="Il2CppInspector did not produce"),
+        ):
+            dump_script.update_protos(use_obf=True, obf_dir=tmp_path)
+
+        assert marker.read_text(encoding="utf-8") == "0"
+        assert (tmp_path / dump_script.PROTOCOL_GAME_DUMP_CS_RELATIVE_PATH).read_text() == "previous dump"
+        assert (tmp_path / "game_messages.proto").read_text() == "previous proto"
+
     def test_update_protos_redumps_when_game_assembly_changes(self, tmp_path: Path) -> None:
         obf_dir = tmp_path / "20_05_2026"
         obf_dir.mkdir()
@@ -273,6 +335,8 @@ class TestDumpScript:
     def test_update_protos_archives_previous_obf_dump_next_to_matching_snapshot(self, tmp_path: Path) -> None:
         obf_output_dir = tmp_path / "obf"
         obf_output_dir.mkdir()
+        non_obf_output_dir = tmp_path / "non_obf"
+        self._write_dump_cs(non_obf_output_dir)
         snapshots_root = tmp_path / "snapshots"
 
         old_snapshot_dir = snapshots_root / "14_07_2026"
@@ -294,6 +358,7 @@ class TestDumpScript:
         def run_update(game_assembly: Path) -> None:
             with (
                 patch.object(dump_script, "OBFUSCATED_DATA_DIR", obf_output_dir),
+                patch.object(dump_script, "NON_OBFUSCATED_DATA_DIR", non_obf_output_dir),
                 patch.object(dump_script, "OBF_GAME_ASSEMBLY_DLL", game_assembly),
                 patch.object(dump_script, "OBF_IL2CPP_METADATA_FILE", tmp_path / "global-metadata.dat"),
                 patch.object(dump_script, "OBF_PROTO_OUTPUT", tmp_path / "protos"),
@@ -314,11 +379,23 @@ class TestDumpScript:
 
         (obf_output_dir / "cs").mkdir(exist_ok=True)
         (obf_output_dir / "cs" / "Sample.cs").write_text("class Sample {}", encoding="utf-8")
+        (obf_output_dir / "cs" / "Core.cs").write_text("class Core {}", encoding="utf-8")
+        (obf_output_dir / "__init__.py").touch()
+        (obf_output_dir / "dll").mkdir()
+        (obf_output_dir / "dll" / "__Generated").touch()
+        pins = '{"pairs":[{"obf":"old_alias","non_obf":"OldMessage"}]}'
+        (tmp_path / "pinned_pairs.json").write_text(pins, encoding="utf-8")
 
         run_update(new_game_assembly)
 
-        assert (old_snapshot_dir / "cs" / "Sample.cs").read_text(encoding="utf-8") == "class Sample {}"
-        assert (old_snapshot_dir / dump_script.GAME_ASSEMBLY_MARKER_NAME).exists()
+        assert (old_snapshot_dir / "cs" / "Core.cs").read_text(encoding="utf-8") == "class Core {}"
+        assert not (old_snapshot_dir / "cs" / "Sample.cs").exists()
+        assert not (old_snapshot_dir / "__init__.py").exists()
+        assert not (old_snapshot_dir / "dll").exists()
+        assert (old_snapshot_dir / "pinned_pairs.json").read_text(encoding="utf-8") == pins
+        assert not (old_snapshot_dir / dump_script.GAME_ASSEMBLY_MARKER_NAME).exists()
+        assert not (old_snapshot_dir / dump_script.DUMP_CS_MARKER_NAME).exists()
+        assert not (old_snapshot_dir / "non_obf").exists()
         assert not (new_snapshot_dir / "cs").exists()
 
     def test_main_rejects_custom_obf_dir_with_non_obf_mode(self, tmp_path: Path) -> None:

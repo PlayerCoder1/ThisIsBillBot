@@ -471,7 +471,7 @@ class TestRuntimeAwareMatching:
         assert scores_matrix[0, 0] > scores_matrix[0, 1]
         assert scores_matrix[1, 2] > scores_matrix[1, 3]
         assert scores_matrix[2, 4] > scores_matrix[2, 5]
-        assert scores_matrix[0, 1] < 0.8
+        assert scores_matrix[0, 1] == 0.8
         assert scores_matrix[1, 3] < 0.8
         assert scores_matrix[2, 5] < 0.8
 

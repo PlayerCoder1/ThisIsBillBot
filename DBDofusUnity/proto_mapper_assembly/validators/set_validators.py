@@ -185,15 +185,7 @@ def validator_aggression_event(values: dict[str, object]) -> bool:
     return _validator_distinct_ids(values, "attacker_id", "defender_id")
 
 
-def validator_fight_request_canceled_event(values: dict[str, object]) -> bool:
-    return _validator_distinct_ids(values, "source_id", "target_id")
-
-
-def validator_player_fight_friendly_requested_event(values: dict[str, object]) -> bool:
-    return _validator_distinct_ids(values, "source_id", "target_id")
-
-
-def validator_player_fight_friendly_answered_event(values: dict[str, object]) -> bool:
+def validator_distinct_source_and_target(values: dict[str, object]) -> bool:
     return _validator_distinct_ids(values, "source_id", "target_id")
 
 

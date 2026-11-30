@@ -96,7 +96,7 @@ class Astar(ABC, Generic[T, PathResultT]):
         raise NotImplementedError
 
     @abstractmethod
-    def reconstruct_path(self, node: Node[T], do_reverse: bool) -> list[PathResultT]:
+    def reconstruct_path(self, node: Node[T]) -> list[PathResultT]:
         raise NotImplementedError
 
     def is_goal_reached(self, current: T, ends: set[T]) -> bool:
@@ -107,7 +107,6 @@ class Astar(ABC, Generic[T, PathResultT]):
         start: T,
         ends: set[T],
         heuristic_scale: float = 1,
-        do_reverse: bool = False,
         max_iteration: int = 9999,
     ) -> list[PathResultT] | None:
         open_set: OpenSet[T] = OpenSet()
@@ -127,7 +126,7 @@ class Astar(ABC, Generic[T, PathResultT]):
             iteration += 1
             current_node = open_set.pop()
             if self.is_goal_reached(current_node.data, ends):
-                return self.reconstruct_path(current_node, do_reverse)
+                return self.reconstruct_path(current_node)
 
             current_node.closed = True
 

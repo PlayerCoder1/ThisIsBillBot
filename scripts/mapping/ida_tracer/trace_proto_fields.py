@@ -22,13 +22,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
     DumpCSMessageField,
 )
 from DBDofusUnity.proto_mapper_assembly.interfaces.il2cpp_json import Il2CppJson, MethodDefinition
-from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import parse_enum_member_values
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import (
-    CORE_METHOD_DECLARATION_RE as _CORE_METHOD_DECLARATION_RE,
-)
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import (
-    canonicalize_csharp_method_declaration as _canonicalize_csharp_method_declaration,
-)
+from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import parse_enum_member_values, read_method_signatures
 from DBDofusUnity.proto_mapper_assembly.parsers.dump_cs_parser import load_tracking_types, parse_messages
 from scripts.mapping.ida_tracer.analysis import auto_wait_analysis
 from scripts.mapping.ida_tracer.core.function_inspector import cache_function_inspection
@@ -81,6 +75,7 @@ from scripts.mapping.ida_tracer.state.builders import (
     build_initial_stack_state,
 )
 from scripts.mapping.ida_tracer.state.interproc import InterproceduralContext
+from scripts.mapping.ida_tracer.tracing.container_initialization import build_empty_container_store_addresses
 from scripts.mapping.ida_tracer.tracing.enum_tracer import (
     build_class_candidates_by_ea,
     find_enum_switch_func_addrs,
@@ -89,6 +84,7 @@ from scripts.mapping.ida_tracer.tracing.enum_tracer import (
 from scripts.mapping.ida_tracer.tracing.handler_registration import (
     collect_handler_registration_accesses,
 )
+from scripts.mapping.ida_tracer.tracing.operand_observations import collect_operand_observations
 from scripts.mapping.ida_tracer.tracing.stable_callees import collect_stable_callees
 from scripts.mapping.ida_tracer.tracing.trace_export import (
     build_traced_functions_from_proto_infos,
@@ -113,18 +109,7 @@ def select_methods_for_scanning(methods: list[MethodDefinition]) -> list[MethodD
 
 def build_core_method_signature_lookup(base_dir: Path) -> dict[int, str]:
     core_cs_path = base_dir / "cs" / "Core.cs"
-    if not core_cs_path.exists():
-        raise FileNotFoundError(str(core_cs_path))
-    result: dict[int, str] = {}
-    for raw_line in core_cs_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        matched = _CORE_METHOD_DECLARATION_RE.match(raw_line)
-        if matched is None:
-            continue
-        signature = _canonicalize_csharp_method_declaration(matched.group("declaration"))
-        if signature is None:
-            continue
-        result[int(matched.group("start"), 16)] = signature
-    return result
+    return read_method_signatures(core_cs_path)
 
 
 def scan_methods_for_accesses(
@@ -145,6 +130,7 @@ def scan_methods_for_accesses(
     core_method_signature_lookup: dict[int, str],
     function_scan_cache: FunctionScanCache,
     do_canonicalize_to_long_name: bool,
+    empty_container_store_addresses: frozenset[int],
 ) -> dict[str, FunctionAccessInfo]:
     result: dict[str, FunctionAccessInfo] = {}
     resolved_core_method_signature_lookup = core_method_signature_lookup or {}
@@ -228,6 +214,7 @@ def scan_methods_for_accesses(
             initial_heap_state=initial_heap_state,
             interprocedural_context=interprocedural_context,
             function_scan_cache=resolved_function_scan_cache,
+            empty_container_store_addresses=empty_container_store_addresses,
         )
         entries.extend(
             collect_handler_registration_accesses(
@@ -312,6 +299,9 @@ def main() -> None:
     callee_identity_lookup = build_callee_identity_lookup(il2cpp.address_map.method_definitions)
     print("Builded lookup")
     function_scan_cache: FunctionScanCache = {}
+    empty_container_store_addresses = build_empty_container_store_addresses(
+        il2cpp.address_map, proto_message_type_lookup, proto_fields_by_class_and_offset, function_scan_cache
+    )
 
     result = scan_methods_for_accesses(
         methods=selected_methods,
@@ -331,6 +321,7 @@ def main() -> None:
         function_scan_cache=function_scan_cache,
         proto_long_name_by_alias=proto_long_name_by_alias,
         do_canonicalize_to_long_name=base_dir.name == "non_obf",
+        empty_container_store_addresses=empty_container_store_addresses,
     )
     print("Building enums accesses")
     dump_cs_code = Path(base_dir / "cs" / "Ankama.Dofus.Protocol.Game.cs").read_text(
@@ -367,6 +358,10 @@ def main() -> None:
                 enum_result.functions_by_address,
             ),
             enum_signatures_by_name=enum_result.enum_signatures_by_name,
+            operand_observations_by_message=collect_operand_observations(
+                result.values(), {message.composed_name: message for message in proto_messages},
+                {int(method.virtual_address, 16) for method in selected_methods},
+            ),
         ).model_dump_json(indent=2),
         encoding="utf-8",
     )

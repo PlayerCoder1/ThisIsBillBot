@@ -1,26 +1,37 @@
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import cached_property, partial
+from functools import cached_property, lru_cache, partial
 from operator import attrgetter
 
+import numpy as np
 from cachetools import LRUCache, cachedmethod
 
 from DBDofusUnity.proto_mapper_assembly.helpers.proto_helpers import (
     build_types_by_short_name,
     resolve_child_message_cls,
 )
-from DBDofusUnity.proto_mapper_assembly.interfaces.assembly_access import AccessTraceDocument, MessageAccessSignature
-from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage, DumpCSMessageField
+from DBDofusUnity.proto_mapper_assembly.interfaces.assembly_access import (
+    AccessTraceDocument,
+    MessageAccessSignature,
+)
+from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
+    DeclaredFieldShape,
+    DumpCSMessage,
+    DumpCSMessageField,
+)
 from DBDofusUnity.proto_mapper_assembly.interfaces.enum_mapping import EnumSignatureEntry
 from DBDofusUnity.proto_mapper_assembly.scoring.enum_similarity import (
     EnumSimilarityContext,
     enum_signature_similarity,
 )
 from DBDofusUnity.proto_mapper_assembly.scoring.primitives import (
+    average_assignment_similarity,
     counter_profile_overlap_similarity,
     get_average_best_similarity_sequences,
     ratio_similarity,
 )
 from DBDofusUnity.proto_mapper_assembly.scoring.signature_scoring import (
+    declared_field_shape_similarity,
     declared_field_similarity,
     field_signature_similarity,
     function_similarity_from_keys,
@@ -52,6 +63,12 @@ class StructureSimilarityContext:
     _enum_similarity_cache: LRUCache[tuple[str, str], float | None] = field(
         default_factory=lambda: LRUCache(maxsize=8192)
     )
+
+    @cached_property
+    def compare_shallow_shapes(
+        self,
+    ) -> Callable[[tuple[DeclaredFieldShape, ...], tuple[DeclaredFieldShape, ...]], float]:
+        return lru_cache(maxsize=32_768)(_compare_shallow_shapes)
 
     @cached_property
     def left_messages_by_cls(self) -> dict[str, DumpCSMessage]:
@@ -125,11 +142,7 @@ class StructureHardening:
     declared_shape_weight: float = _STRUCTURE_DECLARED_SHAPE_WEIGHT
 
     def apply(self, raw_structure: float) -> float:
-        blended = (
-            self.live_alignment_weight * raw_structure
-            + self.declared_shape_weight * self.declared_shape_score
-        )
-        return blended * self.oneof_factor
+        return raw_structure * self.oneof_factor
 
 
 def build_structure_hardening(
@@ -144,17 +157,14 @@ def build_structure_hardening(
     )
 
 
-def shallow_structure_score(left: MessageAccessSignature, right: MessageAccessSignature) -> float:
-    return _shallow_structure_score(left, right)
-
-
-def deep_structure_score(
+def shallow_structure_score(
     left: MessageAccessSignature,
     right: MessageAccessSignature,
     *,
-    context: StructureSimilarityContext,
+    context: StructureSimilarityContext | None = None,
 ) -> float:
-    return _structure_score_with_context(left, right, context=context, depth=0, visited_pairs=frozenset())
+    compare = context.compare_shallow_shapes if context is not None else _compare_shallow_shapes
+    return compare(left.declared_similarity_shapes, right.declared_similarity_shapes)
 
 
 def compute_structure_score(
@@ -204,16 +214,14 @@ def _raw_structure_score(
     context: StructureSimilarityContext | None,
 ) -> float:
     if context is None:
-        return _shallow_structure_score(left, right)
+        return shallow_structure_score(left, right)
     return _structure_score_with_context(left, right, context=context, depth=0, visited_pairs=frozenset())
 
 
-def _shallow_structure_score(left: MessageAccessSignature, right: MessageAccessSignature) -> float:
-    return get_average_best_similarity_sequences(
-        left.declared_similarity_fields,
-        right.declared_similarity_fields,
-        declared_field_similarity,
-    )
+def _compare_shallow_shapes(
+    left: tuple[DeclaredFieldShape, ...], right: tuple[DeclaredFieldShape, ...]
+) -> float:
+    return get_average_best_similarity_sequences(left, right, declared_field_shape_similarity)
 
 
 def _structure_score_with_context(
@@ -226,7 +234,7 @@ def _structure_score_with_context(
 ) -> float:
     pair_key = (left.message_cls, right.message_cls)
     if depth > context.max_child_depth or pair_key in visited_pairs:
-        return _shallow_structure_score(left, right)
+        return shallow_structure_score(left, right, context=context)
 
     remaining_depth = context.max_child_depth - depth
     cache_key = (left.message_cls, right.message_cls, remaining_depth)
@@ -254,13 +262,29 @@ def _assembly_similarity_data(
     left: MessageAccessSignature,
     right: MessageAccessSignature,
 ) -> AssemblySimilarityData:
-    function_score = get_average_best_similarity_sequences(
-        left.function_similarity_keys, right.function_similarity_keys, function_similarity_from_keys
-    )
+    function_score = _function_similarity(left, right)
     field_score = get_average_best_similarity_sequences(
         left=left.field_signatures, right=right.field_signatures, scorer=field_signature_similarity
     )
     return AssemblySimilarityData(function_similarity=function_score, fields_similarity=field_score)
+
+
+def _function_similarity(left: MessageAccessSignature, right: MessageAccessSignature) -> float:
+    left_keys = left.function_similarity_keys
+    right_keys = right.function_similarity_keys
+    if len(left_keys) <= 1 or len(right_keys) <= 1:
+        return get_average_best_similarity_sequences(left_keys, right_keys, function_similarity_from_keys)
+
+    cost = np.zeros((len(left_keys), len(right_keys)))
+    right_positions = right.function_positions_by_role
+    for role, rows in left.function_positions_by_role.items():
+        columns = right_positions.get(role)
+        if columns is None:
+            continue
+        for row in rows:
+            for column in columns:
+                cost[row, column] = function_similarity_from_keys(left_keys[row], right_keys[column])
+    return average_assignment_similarity(cost)
 
 
 def _harden_structure_score(

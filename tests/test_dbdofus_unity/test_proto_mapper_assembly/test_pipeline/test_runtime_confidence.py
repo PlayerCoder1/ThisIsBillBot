@@ -1,6 +1,9 @@
 from pathlib import Path
 from unittest.mock import patch
 
+import numpy as np
+import pytest
+
 from tests.fixtures.proto_mapper.field_builders import typed_dump_field
 from tests.fixtures.proto_mapper.message_builders import (
     EMPTY_ACCESS_TRACE,
@@ -23,6 +26,7 @@ from tests.fixtures.proto_mapper.matching_builders import (
 )
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.capture_sequence_hints import CaptureSequenceHintsConfig
+from DBDofusUnity.proto_mapper_assembly.matching.runtime_rescore import _top_runtime_indexes
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage, FieldKey
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum
 from DBDofusUnity.proto_mapper_assembly.runtime.runtime_field_validation import (
@@ -752,3 +756,11 @@ class TestRuntimeConfidence:
             )
 
         assert confidence == 0.0
+
+
+@pytest.mark.parametrize("tied_scores", [(1, 2), (2, 3), (8, 9)])
+def test_runtime_shortlist_preserves_full_sort_order(tied_scores: tuple[int, int]) -> None:
+    scores = np.arange(12, dtype=float)
+    first, second = tied_scores
+    scores[first] = scores[second]
+    assert _top_runtime_indexes(scores).tolist() == np.argsort(scores)[::-1][:10].tolist()

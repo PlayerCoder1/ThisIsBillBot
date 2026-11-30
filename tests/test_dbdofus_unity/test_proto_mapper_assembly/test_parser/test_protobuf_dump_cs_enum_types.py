@@ -1,9 +1,11 @@
+from pathlib import Path
+
 from google.protobuf import descriptor_pb2
 from google.protobuf.descriptor import Descriptor
 from google.protobuf.descriptor_pool import DescriptorPool
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum, FieldTypeLeafKind
-from DBDofusUnity.proto_mapper_assembly.parsers.protobuf_dump_cs import _descriptor_to_dump_cs
+from DBDofusUnity.proto_mapper_assembly.parsers.protobuf_dump_cs import _descriptor_to_dump_cs, build_protobuf_descriptor_index
 
 _ENUM_NAME = "Origin"
 
@@ -83,3 +85,20 @@ class TestProtobufDumpCsEnumTypes:
         repeated_shape = shapes_by_property["Many"]
         assert repeated_shape.category is FieldCategoryEnum.REPEATED
         assert repeated_shape.inner_kind is FieldTypeLeafKind.ENUM
+
+
+def test_descriptor_sets_with_same_filename_are_isolated(tmp_path: Path) -> None:
+    indexes = []
+    for package in ("First", "Second"):
+        directory = tmp_path / package
+        directory.mkdir()
+        (directory / "shared.proto").touch()
+        file = descriptor_pb2.FileDescriptorProto(name="shared.proto", package=package, syntax="proto3")
+        file.message_type.add(name="Message")
+        (directory / "schema.pb").write_bytes(descriptor_pb2.FileDescriptorSet(file=[file]).SerializeToString())
+        indexes.append(build_protobuf_descriptor_index(directory))
+
+    assert [{item.full_name for item in index.values()} for index in indexes] == [
+        {"First.Message"},
+        {"Second.Message"},
+    ]

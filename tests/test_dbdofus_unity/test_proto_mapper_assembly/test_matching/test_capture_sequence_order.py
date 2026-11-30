@@ -29,7 +29,7 @@ def _named_signature(message_cls: str) -> MessageAccessSignature:
 
 
 class TestCaptureSequenceOrder:
-    def test_sole_class_captured_between_settled_neighbours_wins_over_a_better_scoring_rival(
+    def test_sole_window_candidate_gets_support_without_eliminating_competitors(
         self, tmp_path: Path, runtime_data_store: RuntimeDataStore
     ) -> None:
         obf_classes = ("obf_before", "obf_target", "obf_after", "obf_rival")
@@ -77,10 +77,10 @@ class TestCaptureSequenceOrder:
         )
 
         assert scores_matrix[non_obf_index["Target"], obf_index["obf_target"]] > 0.0
-        assert scores_matrix[non_obf_index["Target"], obf_index["obf_rival"]] == 0.0
-        assert scores_matrix[non_obf_index["Other"], obf_index["obf_target"]] == 0.0
+        assert scores_matrix[non_obf_index["Target"], obf_index["obf_rival"]] > 0.0
+        assert 0.0 < scores_matrix[non_obf_index["Other"], obf_index["obf_target"]] < 0.8
 
-    def test_ambiguous_window_leaves_the_competition_alone(
+    def test_repeated_class_preserves_order_support_with_an_ambiguous_window(
         self, tmp_path: Path, runtime_data_store: RuntimeDataStore
     ) -> None:
         obf_classes = ("obf_before", "obf_target", "obf_after", "obf_rival")
@@ -89,9 +89,15 @@ class TestCaptureSequenceOrder:
             tmp_path,
             {
                 "obf_before": [{"capture_sequence": 10, "capture_session_id": _SESSION}],
-                "obf_target": [{"capture_sequence": 11, "capture_session_id": _SESSION}],
-                "obf_rival": [{"capture_sequence": 11, "capture_session_id": _SESSION}],
-                "obf_after": [{"capture_sequence": 12, "capture_session_id": _SESSION}],
+                "obf_target": [
+                    {"capture_sequence": 11, "capture_session_id": _SESSION},
+                    {"capture_sequence": 12, "capture_session_id": _SESSION},
+                ],
+                "obf_rival": [
+                    {"capture_sequence": 11, "capture_session_id": _SESSION},
+                    {"capture_sequence": 12, "capture_session_id": _SESSION},
+                ],
+                "obf_after": [{"capture_sequence": 13, "capture_session_id": _SESSION}],
             },
         )
         workspace = build_matching_workspace(
@@ -123,9 +129,9 @@ class TestCaptureSequenceOrder:
                 runtime_data_store=runtime_data_store,
             ),
             capture_sequence_hints_config=CaptureSequenceHintsConfig(
-                sequences=(CaptureSequence(name="probe", messages=("Before", "Target", "After")),)
+                sequences=(CaptureSequence(name="probe", messages=("Before", "Target", "Target", "After")),)
             ),
         )
 
-        assert scores_matrix[non_obf_index["Target"], obf_index["obf_rival"]] > 0.0
+        assert scores_matrix[non_obf_index["Target"], obf_index["obf_rival"]] > 0.9
         assert scores_matrix[non_obf_index["Other"], obf_index["obf_target"]] > 0.0

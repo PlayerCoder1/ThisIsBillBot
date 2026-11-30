@@ -1,14 +1,22 @@
-import importlib
-import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-from google.protobuf.descriptor import Descriptor, EnumDescriptor, FieldDescriptor, FileDescriptor, OneofDescriptor
-from utils.protobuf import is_repeated_field
+from google.protobuf.descriptor import (
+    Descriptor,
+    EnumDescriptor,
+    FieldDescriptor,
+    FileDescriptor,
+    OneofDescriptor,
+)
+from google.protobuf.descriptor_pb2 import FileDescriptorSet
+from google.protobuf.descriptor_pool import DescriptorPool
+
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage, DumpCSMessageField
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum
 from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import normalize_clr_type
 from DBDofusUnity.proto_mapper_assembly.parsers.clr_types import categorize_field
+
+DESCRIPTOR_SET_FILENAME = "schema.pb"
 
 _PROTO_SCALAR_TO_CLR: dict[int, str] = {
     FieldDescriptor.TYPE_DOUBLE: "double",
@@ -30,7 +38,12 @@ _PROTO_SCALAR_TO_CLR: dict[int, str] = {
 
 
 def build_dump_cs_messages_from_pb2(protos_dir: Path) -> dict[str, DumpCSMessage]:
-    descriptors_by_name = build_protobuf_descriptor_index(protos_dir)
+    return build_dump_cs_messages_from_descriptors(build_protobuf_descriptor_index(protos_dir))
+
+
+def build_dump_cs_messages_from_descriptors(
+    descriptors_by_name: dict[str, Descriptor],
+) -> dict[str, DumpCSMessage]:
     enum_names = _collect_enum_names(descriptors_by_name.values())
     return {
         class_name: _descriptor_to_dump_cs(descriptor, enum_names=enum_names)
@@ -39,22 +52,25 @@ def build_dump_cs_messages_from_pb2(protos_dir: Path) -> dict[str, DumpCSMessage
 
 
 def build_protobuf_descriptor_index(protos_dir: Path) -> dict[str, Descriptor]:
+    descriptor_path = protos_dir / DESCRIPTOR_SET_FILENAME
+    if descriptor_path.is_file():
+        paths = [descriptor_path]
+    else:
+        paths = sorted(protos_dir.glob(f"*/{DESCRIPTOR_SET_FILENAME}"))
+        if not paths:
+            raise FileNotFoundError(descriptor_path)
+
     index: dict[str, Descriptor] = {}
-    for subdir in _iter_pb2_directories(protos_dir):
-        subdir_str = str(subdir)
-        if subdir_str not in sys.path:
-            sys.path.insert(0, subdir_str)
-        for pb2_path in sorted(subdir.glob("*_pb2.py")):
-            module = importlib.import_module(pb2_path.stem)
-            for descriptor in _walk_message_descriptors(module.DESCRIPTOR):
+    for path in paths:
+        descriptor_set = FileDescriptorSet.FromString(path.read_bytes())
+        pool = DescriptorPool()
+        for file in descriptor_set.file:
+            pool.AddSerializedFile(file.SerializeToString())
+        sources = sorted(path.parent.glob("*.proto"), key=lambda source: source.stem + "_pb2")
+        for source in sources:
+            for descriptor in _walk_message_descriptors(pool.FindFileByName(source.name)):
                 index[_composed_name(descriptor)] = descriptor
     return index
-
-
-def _iter_pb2_directories(protos_dir: Path) -> list[Path]:
-    if any(protos_dir.glob("*_pb2.py")):
-        return [protos_dir]
-    return sorted(path for path in protos_dir.iterdir() if path.is_dir())
 
 
 def _walk_message_descriptors(file_descriptor: FileDescriptor) -> Iterator[Descriptor]:
@@ -189,7 +205,7 @@ def _clr_type_from_field(field: FieldDescriptor, parent_descriptor: Descriptor) 
         key_clr = _scalar_clr_type(key_field, parent_descriptor)
         value_clr = _scalar_clr_type(value_field, parent_descriptor)
         return f"MapField<{key_clr}, {value_clr}>"
-    if is_repeated_field(field):
+    if field.is_repeated:
         return f"RepeatedField<{_scalar_clr_type(field, parent_descriptor)}>"
     return _scalar_clr_type(field, parent_descriptor)
 

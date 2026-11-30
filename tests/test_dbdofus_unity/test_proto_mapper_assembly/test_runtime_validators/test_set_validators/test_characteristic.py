@@ -2,7 +2,7 @@ from typing import Any
 
 import pytest
 
-from DBDofusUnity.proto_mapper_assembly.field_mapping.pulp.constraints import has_applicable_constraints
+from DBDofusUnity.proto_mapper_assembly.field_mapping.field_constraints import has_applicable_constraints
 from DBDofusUnity.proto_mapper_assembly.validators.set_validators import (
     validator_character_characteristic_detailed_usable,
     validator_character_characteristic_upgrade_request,

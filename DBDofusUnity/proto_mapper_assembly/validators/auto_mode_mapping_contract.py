@@ -6,6 +6,7 @@ from DBDofusUnity.proto_mapper_assembly.controllers.game_mappings import load_ga
 from DBDofusUnity.proto_mapper_assembly.controllers.pinned_pairs import load_pinned_pairs
 from DBDofusUnity.proto_mapper_assembly.interfaces.auto_mode_mapping_contract import (
     AutoModeMappingContract,
+    normalize_contract_message_name,
 )
 from DBDofusUnity.proto_mapper_assembly.interfaces.game_mappings import GameMappingEntry
 from DBDofusUnity.proto_mapper_assembly.interfaces.pinned_pairs import PinnedPair
@@ -80,8 +81,8 @@ def check_auto_mode_mappings(
 ) -> AutoModeMappingAudit:
     mappings = load_game_mappings_document(detailed_mappings_path)
     pinned_pairs = load_pinned_pairs(pinned_pairs_path)
-    entries_by_name = {_normalize_name(name): entry for name, entry in mappings.root.items()}
-    pins_by_name = {_normalize_name(pair.non_obf): pair for pair in pinned_pairs.pairs}
+    entries_by_name = {normalize_contract_message_name(name): entry for name, entry in mappings.root.items()}
+    pins_by_name = {normalize_contract_message_name(pair.non_obf): pair for pair in pinned_pairs.pairs}
 
     failures = _AuditFailures()
     pinned_message_exceptions: list[str] = []
@@ -91,7 +92,7 @@ def check_auto_mode_mappings(
     field_count = 0
     for requirement in contract.messages:
         field_count += len(requirement.fields)
-        normalized_name = _normalize_name(requirement.message)
+        normalized_name = normalize_contract_message_name(requirement.message)
         entry = entries_by_name.get(normalized_name)
         if entry is None:
             failures.missing_messages.append(requirement.message)
@@ -149,7 +150,7 @@ def check_auto_mode_mappings(
         observed_contract_messages=sum(
             1
             for requirement in contract.messages
-            if (entry := entries_by_name.get(_normalize_name(requirement.message))) is not None
+            if (entry := entries_by_name.get(normalize_contract_message_name(requirement.message))) is not None
             and entry.obf_msg_namespace in observed_root_obf_messages
         ),
         runtime_capture_count=sum(
@@ -192,7 +193,7 @@ def _format_runtime_coverage(
     observed_contract_messages = sum(
         1
         for requirement in contract.messages
-        if (entry := entries_by_name.get(_normalize_name(requirement.message))) is not None
+        if (entry := entries_by_name.get(normalize_contract_message_name(requirement.message))) is not None
         and entry.obf_msg_namespace in observed_root_obf_messages
     )
     runtime_capture_count = sum(
@@ -208,7 +209,7 @@ def _format_runtime_coverage(
     missing_fields_with_captures = 0
     missing_fields_without_captures = 0
     for requirement in contract.messages:
-        entry = entries_by_name.get(_normalize_name(requirement.message))
+        entry = entries_by_name.get(normalize_contract_message_name(requirement.message))
         if entry is None:
             continue
         has_capture = entry.obf_msg_namespace in observed_root_obf_messages
@@ -327,7 +328,3 @@ def _check_fields(
         failures.low_field_scores.append(
             f"{message}.{required_field}: {field_score:.3f} < {contract.thresholds.field_score:.3f}"
         )
-
-
-def _normalize_name(value: str) -> str:
-    return value.removeprefix(".").casefold()

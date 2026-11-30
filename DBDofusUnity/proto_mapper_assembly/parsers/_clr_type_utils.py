@@ -71,3 +71,9 @@ def normalize_clr_type(clr_type: str) -> str:
         .replace(" ,", ",")
         .replace(", ", ",")
     )
+
+
+def get_normalized_short_type_name(type_name: str) -> str:
+    normalized_type = normalize_clr_type(type_name)
+    stripped_type = normalized_type.split("[", maxsplit=1)[0].split("<", maxsplit=1)[0].strip()
+    return stripped_type.rsplit(".", maxsplit=1)[-1].rsplit("+", maxsplit=1)[-1]

@@ -1,6 +1,7 @@
 import logging
-from collections import OrderedDict
 from functools import cache
+
+from cachetools import LRUCache
 from pathlib import Path
 
 from ankama_launcher_emulator.utils.environment import resolve_dofus_path
@@ -20,11 +21,8 @@ type TileKey = tuple[int, int]
 class WorldMapLoader:
     def __init__(self) -> None:
         self._game_dir: str | None = None
-        self._unavailable = False
 
-    def load(self, world_id: int, number: int) -> IconResponse:
-        if self._unavailable:
-            return IconResponse()
+    def load(self, world_id: int, number: int) -> IconResponse | None:
         try:
             if self._game_dir is None:
                 self._game_dir = str(Path(resolve_dofus_path()).parent)
@@ -32,17 +30,15 @@ class WorldMapLoader:
                 IconRequest(self._game_dir, "worldmap", number, TILE_SIZE, world_id)
             )
             if response.error:
-                self._unavailable = True
                 logger.warning("Worldmap backgrounds unavailable: %s", response.error)
             return response
-        except Exception:
-            self._unavailable = True
+        except (OSError, RuntimeError):
             logger.warning("Worldmap decoding process unavailable", exc_info=True)
-            return IconResponse()
+            return None
 
 
 class _TileSignals(QObject):
-    loaded = pyqtSignal(int, int, IconResponse)
+    loaded = pyqtSignal(int, int, object)
 
 
 class _LoadTile(QRunnable):
@@ -62,7 +58,7 @@ class WorldMapTileCache(QObject):
     def __init__(self, parent: QObject | None = None, *, loader: WorldMapLoader | None = None) -> None:
         super().__init__(parent)
         self.worlds: dict[int, WorldmapsrootItem] = {}
-        self._images: OrderedDict[TileKey, QImage] = OrderedDict()
+        self._images = LRUCache[TileKey, QImage](32)
         self._pending: set[TileKey] = set()
         self._missing: set[TileKey] = set()
         self._metadata_requested = False
@@ -88,23 +84,23 @@ class WorldMapTileCache(QObject):
     def request(self, world_id: int, number: int) -> QImage | None:
         key = world_id, number
         image = self._images.get(key)
-        if image is not None:
-            self._images.move_to_end(key)
-        else:
+        if image is None:
             self._request(key)
         return image
 
-    @pyqtSlot(int, int, IconResponse)
-    def _loaded(self, world_id: int, number: int, response: IconResponse) -> None:
+    @pyqtSlot(int, int, object)
+    def _loaded(self, world_id: int, number: int, response: IconResponse | None) -> None:
         key = world_id, number
         self._pending.discard(key)
+        if response is None:
+            if key == (0, 0):
+                self._metadata_requested = False
+            return
         if key == (0, 0):
             self.worlds = {world.id: world for world in response.worldmaps or []}
         elif response.pixels:
             image = decoded_image(response)
             self._images[key] = image
-            if len(self._images) > 32:
-                self._images.popitem(last=False)
         else:
             self._missing.add(key)
         self.changed.emit()

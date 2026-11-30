@@ -63,6 +63,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.signature_overrides import (
     SignatureOverridesFile,
 )
 from DBDofusUnity.proto_mapper_assembly.scoring.message_scoring import compute_message_similarity
+from DBDofusUnity.proto_mapper_assembly.interfaces.field_comparison import FieldComparisonKey
 from scripts.mapping.export_signature_overrides import (
     _build_obf_field_binding_by_non_obf_property_name,
     main,
@@ -387,7 +388,7 @@ class TestBuildFieldBinding:
 
 
 class TestRekeyedOverrideEntry:
-    def test_rekeyed_override_round_trip_preserves_field_access_indexes_for_scoring(self) -> None:
+    def test_rekeyed_override_round_trip_preserves_field_access_evidence(self) -> None:
         pinned = pinned_config()
         number_shape = FieldTypeShape(FieldCategoryEnum.NUMBER, None, None)
         obf_access = AccessAtomSignature(
@@ -396,6 +397,7 @@ class TestRekeyedOverrideEntry:
             field_type_shape=number_shape,
             field_offset=56,
             index_in_function=7,
+            comparisons=(FieldComparisonKey("eq", 63, 16, None),),
         )
         function_signatures = [
             builder_function_access_signature(
@@ -447,6 +449,8 @@ class TestRekeyedOverrideEntry:
         access_payload = payload["Com.Ankama.Msg"]["function_signatures"][0]["self_accesses"][0]
         assert access_payload["index_in_function"] == 7
         assert prepared_non_obf.function_signatures[0].self_accesses[0].index_in_function == 7
+        assert prepared_non_obf.function_signatures[0].self_accesses[0].comparisons == obf_access.comparisons
+        assert prepared_non_obf.field_signatures[0].accesses[0].comparisons == obf_access.comparisons
         assert (
             compute_message_similarity(
                 obf_sig, prepared_non_obf, structure_score=0.0

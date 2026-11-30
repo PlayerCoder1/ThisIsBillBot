@@ -24,7 +24,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCa
 from DBDofusUnity.proto_mapper_assembly.interfaces.message_field_resolution_lookup import (
     MessageFieldResolutionLookup,
 )
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import get_normalized_short_type_name
+from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import get_normalized_short_type_name
 from DBDofusUnity.proto_mapper_assembly.parsers.proto_accesses_parser import parse_access_trace_document
 
 
@@ -83,17 +83,6 @@ def build_message_access_signatures_by_cls(
             for field_key, access_atoms in enum_field_signatures.items():
                 field_signatures_by_cls[message_cls].setdefault(field_key, access_atoms)
 
-    message_signatures: dict[str, MessageAccessSignature] = {}
-
-    for message_cls in dump_cs_msg_by_message_cls:
-        message_signatures[message_cls] = _build_message_signature(
-            message_cls=message_cls,
-            function_signatures=[],
-            dump_cs_msg_by_message_cls=dump_cs_msg_by_message_cls,
-            field_signatures_by_key=field_signatures_by_cls.get(message_cls, {}),
-            field_resolution=field_resolution_by_message_cls[message_cls],
-        )
-
     for message_cls in sorted(function_signatures_by_cls):
         dump_cs_msg = dump_cs_msg_by_message_cls.get(message_cls)
         if dump_cs_msg is None:
@@ -103,12 +92,16 @@ def build_message_access_signatures_by_cls(
         if field_resolution is None:
             message = f"Missing dump.cs field resolution lookup for runtime message class: {message_cls}"
             raise ValueError(message)
+
+    message_signatures: dict[str, MessageAccessSignature] = {}
+
+    for message_cls in dump_cs_msg_by_message_cls:
         message_signatures[message_cls] = _build_message_signature(
             message_cls=message_cls,
             function_signatures=function_signatures_by_cls.get(message_cls, []),
             dump_cs_msg_by_message_cls=dump_cs_msg_by_message_cls,
             field_signatures_by_key=field_signatures_by_cls.get(message_cls, {}),
-            field_resolution=field_resolution,
+            field_resolution=field_resolution_by_message_cls[message_cls],
         )
 
     return message_signatures

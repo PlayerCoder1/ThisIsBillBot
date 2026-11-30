@@ -2,10 +2,10 @@ import logging
 import os
 from importlib.metadata import version
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from zipfile import BadZipFile, ZipFile
 
 import msgspec
+lazy from ankama_launcher_emulator.utils.atomic_file import atomic_write_text
 lazy import playwright as playwright_package
 lazy from playwright.sync_api import sync_playwright
 
@@ -43,23 +43,10 @@ def _file_stamps(paths: list[Path]) -> dict[str, tuple[int, int]]:
 
 
 def _write_cache(name: str, cached: ValidationCache) -> None:
-    temporary: Path | None = None
     try:
-        path = _cache_path(name)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with NamedTemporaryFile(dir=path.parent, delete=False) as file:
-            temporary = Path(file.name)
-            file.write(msgspec.json.encode(cached))
-        temporary.replace(path)
-        temporary = None
+        atomic_write_text(_cache_path(name), msgspec.json.encode(cached).decode("utf-8"))
     except OSError:
         logger.warning("Unable to save the %s startup diagnostic cache", name)
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink(missing_ok=True)
-            except OSError:
-                logger.warning("Unable to remove a temporary startup diagnostic cache")
 
 
 def check_resource(path: Path) -> None:

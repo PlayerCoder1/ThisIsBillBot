@@ -3,54 +3,56 @@ name = "astrabot"
 version = "0.1.0"
 description = "Python framework for Dofus Unity protocol research and bot orchestration."
 authors = [{ name = "Valentin Alix" }]
-requires-python = ">=3.15.2,<3.16"
+requires-python = "==3.15.2"
 readme = "README.md"
 
 dependencies = [
+    "cachetools==8.0.3",
     "psutil==7.2.2",
     "msgspec==0.22.0",
-    "protobuf==5.28.3",
+    "protobuf==7.36.2",
     "schedule==1.2.2",
     "python-dotenv==1.2.4",
-    "pycryptodomex==3.23.0",
+    "pycryptodomex==3.24.2",
     "thrift==0.24.0",
-    "wmi==1.5.1",
+    "pywin32==312",
     "pysocks==1.7.1",
-    "pydantic==2.14.3",
-    "playwright==1.63.0",
-    "requests[socks]==2.34.0",
+    "pydantic==2.14.4",
+    "playwright==1.65.2",
+    "requests[socks]==2.34.2",
+    "pyqt6==6.12.1",
     "pyqt6-fluent-widgets==1.11.3",
-    "frida==17.20.0",
-    "filelock==4.0.9",
-    "tuna>=0.5.15",
+    "frida==17.28.0",
+    "filelock==4.3.1",
+    "pillow>=13.0.0",
     "unitypy>=1.25.4",
+    "velopack==1.2.161",
 ]
 
 [dependency-groups]
 dev = [
     "idapro>=0.0.7",
-    "scapy==2.7.0",
-    "cachetools==7.2.0",
-    "pulp[cbc]==4.2.0",
+    "scapy==2.8.0",
     "vulture==2.16",
-    "frida-tools==14.10.4",
-    "numpy==2.5.3",
+    "frida-tools==14.13.2",
+    "numpy==2.5.5",
     "scipy==1.18.1",
     "pyinstaller>=6.21.0,<7",
     "ruff>=0.17.4",
     "poethepoet>=0.44.0",
-    "pyright>=1.1.414",
     "PyQt6-stubs>=6.6.0",
     "types-cachetools>=5.5.0.20240820",
     "tqdm>=4.66.5,<5",
     "pytest>=9.0.3",
     "types-psutil>=7.1.3.20251211",
-    "icecream>=2.1.4,<3",
-    "types-protobuf>=6.32.1.20251210",
-    "types-requests>=2.32.4.20250913,<3",
+    "types-protobuf>=7.35.1.20261122",
     "scipy-stubs>=1.18,<2",
     "ty>=0.0.103",
+    "tree-sitter==0.27.0",
+    "tree-sitter-c-sharp==0.23.5",
+    "biopython==1.88",
 ]
+profiling = ["tuna>=0.5.15"]
 
 [tool.uv]
 package = false

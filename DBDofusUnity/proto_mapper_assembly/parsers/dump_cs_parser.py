@@ -1,161 +1,88 @@
-import re
+from bisect import bisect_right
 from collections.abc import Iterable
 from pathlib import Path
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum
-from DBDofusUnity.proto_mapper_assembly.parsers._scoped_field_types import (
-    build_scoped_type_categories,
-    resolve_scoped_field_types,
-)
-from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_message_body_parser import parse_message_body
 from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import (
-    _Marker,
-    _Span,
-    build_parent_name,
-    collect_file_descriptor_markers,
-    collect_message_spans,
-    collect_namespace_spans,
-    collect_type_spans,
-    find_smallest_enclosing_span,
-    get_stripped_direct_body,
-    parse_enum_names,
+    declarations,
+    modifiers,
+    node_text,
+    parse_source,
 )
+from DBDofusUnity.proto_mapper_assembly.parsers._message_body_scan import parse_message_body
+from DBDofusUnity.proto_mapper_assembly.parsers._scoped_field_types import resolve_scoped_field_types
 
-_BASE_CLASS_NAME_RE = re.compile(r"^\s*([\w.]+)")
+_TRACKING_CS_NAMES = (
+    "Ankama.Dofus.Protocol.Connection.cs",
+    "Ankama.Dofus.Protocol.Game.cs",
+    "Core.cs",
+)
 
 
 def parse_messages(dump_cs_path: str) -> list[DumpCSMessage]:
-    code = Path(dump_cs_path).read_text(encoding="utf-8", errors="ignore")
-    return _parse_messages_impl(code, parse_enum_names(code))
+    return _parse_dump(dump_cs_path, messages_only=True)
 
 
 def load_tracking_types(base_dir: Path) -> list[DumpCSMessage]:
-    tracking_types: list[DumpCSMessage] = []
-    cs_dir = base_dir / "cs"
-    for current_path in _iter_tracking_cs_paths(cs_dir):
-        tracking_types.extend(parse_types(str(current_path)))
-    return tracking_types
+    return [item for path in iter_tracking_cs_paths(base_dir / "cs") for item in parse_types(str(path))]
 
 
-def _iter_tracking_cs_paths(cs_dir: Path) -> Iterable[Path]:
-    for current_path in sorted(cs_dir.glob("*.cs")):
-        if current_path.name == "Core.cs" or current_path.name.startswith("Ankama.Dofus.Protocol."):
-            yield current_path
+def iter_tracking_cs_paths(cs_dir: Path) -> Iterable[Path]:
+    for name in _TRACKING_CS_NAMES:
+        path = cs_dir / name
+        if path.is_file():
+            yield path
 
 
 def parse_types(dump_cs_path: str) -> list[DumpCSMessage]:
-    code = Path(dump_cs_path).read_text(encoding="utf-8", errors="ignore")
-    return _parse_types_impl(code, parse_enum_names(code))
+    return _parse_dump(dump_cs_path, messages_only=False)
 
 
-def _parse_messages_impl(
-    code: str,
-    enum_names: frozenset[str] = frozenset(),
-) -> list[DumpCSMessage]:
-    return _parse_spans_impl(
-        code,
-        collect_message_spans(code),
-        enum_names,
-        parent_spans=collect_type_spans(code),
-    )
-
-
-def _parse_types_impl(
-    code: str,
-    enum_names: frozenset[str] = frozenset(),
-) -> list[DumpCSMessage]:
-    return _parse_spans_impl(code, collect_type_spans(code), enum_names)
-
-
-def _parse_spans_impl(
-    code: str,
-    message_spans: list[_Span],
-    enum_names: frozenset[str] = frozenset(),
-    parent_spans: list[_Span] | None = None,
-) -> list[DumpCSMessage]:
-    namespace_spans = collect_namespace_spans(code)
-    file_descriptor_markers = collect_file_descriptor_markers(code)
-    parent_name_cache: dict[int, str | None] = {}
-    resolved_parent_spans = parent_spans if parent_spans is not None else message_spans
-    type_categories = build_scoped_type_categories(code, resolved_parent_spans, namespace_spans)
-    return [
-        _build_message(
-            message_span,
-            code,
-            file_descriptor_markers,
-            namespace_spans,
-            resolved_parent_spans,
-            parent_name_cache,
-            enum_names,
-            type_categories,
+def _parse_dump(path: str, *, messages_only: bool) -> list[DumpCSMessage]:
+    source = Path(path).read_text(encoding="utf-8", errors="ignore").encode()
+    items = list(declarations(source, parse_source(source)))
+    enum_names = frozenset(item.name for item in items if item.index is None)
+    categories = {
+        item.scope: FieldCategoryEnum.ENUM if item.index is None else FieldCategoryEnum.MESSAGE
+        for item in items
+    }
+    markers = sorted(
+        (item.index, item.name)
+        for item in items
+        if item.index is not None
+        and item.node.type == "class_declaration"
+        and "static" in modifiers(source, item.node)
+        and any(
+            b"FileDescriptor" in source[child.start_byte : child.end_byte]
+            for child in item.body.named_children
+            if child.type not in {"class_declaration", "struct_declaration", "enum_declaration"}
         )
-        for message_span in message_spans
-    ]
-
-
-def _build_message(
-    message_span: _Span,
-    code: str,
-    file_descriptor_markers: list[_Marker],
-    namespace_spans: list[_Span],
-    parent_spans: list[_Span],
-    parent_name_cache: dict[int, str | None],
-    enum_names: frozenset[str],
-    type_categories: dict[str, FieldCategoryEnum],
-) -> DumpCSMessage:
-    namespace_span = find_smallest_enclosing_span(namespace_spans, message_span.start)
-    message_type_def_index = message_span.type_def_index
-    if message_type_def_index is None:
-        error_message = "Missing TypeDefIndex"
-        raise ValueError(error_message)
-    file_descriptor = _resolve_message_file_descriptor(
-        file_descriptor_markers,
-        message_type_def_index,
-        message_span.name,
     )
-    stripped_body = get_stripped_direct_body(message_span.start, code)
-    fields, properties = parse_message_body(stripped_body, enum_names)
-    parent_name = build_parent_name(message_span, parent_spans, parent_name_cache)
-    scope = ".".join(
-        part
-        for part in (
-            namespace_span.name if namespace_span else None,
-            parent_name,
-            message_span.name,
+    marker_indices = [index for index, _ in markers]
+    result: list[DumpCSMessage] = []
+    for item in items:
+        if item.index is None:
+            continue
+        base_list = next((child for child in item.node.named_children if child.type == "base_list"), None)
+        bases = (
+            [node_text(source, child) for child in base_list.named_children if child.type != "comment"]
+            if base_list
+            else []
         )
-        if part
-    )
-    fields = resolve_scoped_field_types(fields, scope, type_categories)
-    return DumpCSMessage(
-        file_descriptor=file_descriptor,
-        name=message_span.name,
-        fields=fields,
-        properties=properties,
-        namespace=namespace_span.name if namespace_span is not None else None,
-        parent_name=parent_name,
-        base_class_name=_extract_base_class_name(message_span.base_clause),
-    )
-
-
-def _extract_base_class_name(base_clause: str | None) -> str | None:
-    if base_clause is None:
-        return None
-    first_base_type = base_clause.split(",", 1)[0]
-    matched = _BASE_CLASS_NAME_RE.match(first_base_type)
-    if matched is None:
-        return None
-    return matched.group(1)
-
-
-def _resolve_message_file_descriptor(
-    file_descriptor_markers: list[_Marker],
-    message_type_def_index: int,
-    fallback_name: str,
-) -> str:
-    previous_marker: _Marker | None = None
-    for marker in file_descriptor_markers:
-        if marker.type_def_index > message_type_def_index:
-            return previous_marker.value if previous_marker is not None else marker.value
-        previous_marker = marker
-    return previous_marker.value if previous_marker is not None else fallback_name
+        if messages_only and not any("IMessage" in base for base in bases):
+            continue
+        fields, properties = parse_message_body(source, item.body, enum_names)
+        marker_position = max(0, bisect_right(marker_indices, item.index) - 1)
+        result.append(
+            DumpCSMessage(
+                file_descriptor=markers[marker_position][1] if markers else item.name,
+                name=item.name,
+                fields=resolve_scoped_field_types(fields, item.scope, categories),
+                properties=properties,
+                namespace=item.namespace,
+                parent_name=item.parent,
+                base_class_name=bases[0].split("<", 1)[0].strip() if bases else None,
+            )
+        )
+    return result

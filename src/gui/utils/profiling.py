@@ -1,15 +1,29 @@
 import functools
+import os
 import threading
 from collections.abc import Callable
 from time import perf_counter
 from typing import Final, ParamSpec, TypeVar
+
 from src.utils.project_paths import IS_PACKAGED
-from utils.env_config import get_bool_from_env
+from src.utils.runtime_support import RuntimeSetupError
 
 P = ParamSpec("P")
 R = TypeVar("R")
 
-PROFILING_ENABLED: Final = not IS_PACKAGED and get_bool_from_env("PROFILING_ENABLED")
+
+def _profiling_enabled() -> bool:
+    if IS_PACKAGED:
+        return False
+    value = os.environ.get("PROFILING_ENABLED", "false").lower()
+    if value in ("1", "true"):
+        return True
+    if value in ("0", "false"):
+        return False
+    raise RuntimeSetupError("The PROFILING_ENABLED variable must be 0, 1, false, or true.")
+
+
+PROFILING_ENABLED: Final = _profiling_enabled()
 
 
 def profiled_slot(func: Callable[P, R], threshold_ms: int = 1) -> Callable[P, R]:

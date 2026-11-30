@@ -1,16 +1,21 @@
+from dataclasses import dataclass
+
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessageField, DumpCSMessageProperty
 from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import FieldCategoryEnum
 from DBDofusUnity.proto_mapper_assembly.parsers._field_name_aliases import get_property_name_by_field_name
-from DBDofusUnity.proto_mapper_assembly.parsers._message_body_scan import (
-    _ExcludedBooleanProperty,
-)
+
+
+@dataclass(frozen=True, slots=True)
+class ExcludedBooleanProperty:
+    property_name: str
+    position: int
 
 
 def reconcile_message_body(
     *,
     fields: list[DumpCSMessageField],
     properties: list[DumpCSMessageProperty],
-    excluded_boolean_properties: list[_ExcludedBooleanProperty],
+    excluded_boolean_properties: list[ExcludedBooleanProperty],
     const_int_positions: list[int],
     field_positions_by_name: dict[str, int],
 ) -> None:
@@ -27,7 +32,7 @@ def reconcile_message_body(
 def _mark_obfuscated_presence_backing_fields(
     fields: list[DumpCSMessageField],
     properties: list[DumpCSMessageProperty],
-    excluded_boolean_properties: list[_ExcludedBooleanProperty],
+    excluded_boolean_properties: list[ExcludedBooleanProperty],
     const_int_positions: list[int],
     field_positions_by_name: dict[str, int],
 ) -> None:

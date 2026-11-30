@@ -1,12 +1,14 @@
 from typing import Any
 
 import numpy as np
-from tests.fixtures.proto_mapper.matching_builders import simple_workspace
+from tests.fixtures.proto_mapper.matching_builders import simple_signature, simple_workspace
+from tests.fixtures.proto_mapper.signatures import builder_function_access_signature
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.assembly_access import AccessTraceDocument
 from DBDofusUnity.proto_mapper_assembly.affinities.callee_affinity import build_callee_affinity
 from DBDofusUnity.proto_mapper_assembly.interfaces.affinity import AffinityResult, AffinitySignalInputs
 from DBDofusUnity.proto_mapper_assembly.interfaces.matching import MatchingWorkspace
+from DBDofusUnity.proto_mapper_assembly.matching.workspace import build_matching_workspace
 
 _OBF_CLASSES = ("obf_achievement", "obf_chat", "obf_silent")
 _NON_OBF_CLASSES = ("AchievementEvent", "ChatEvent", "SilentEvent")
@@ -44,7 +46,9 @@ def _access_trace(callees_by_function: dict[str, tuple[list[str], list[str]]]) -
                 "max_block_depth": 1,
             },
         }
-    return AccessTraceDocument.model_validate({"functions_by_address": functions_by_address})
+    return AccessTraceDocument.model_validate(
+        {"functions_by_address": functions_by_address, "operand_observations_by_message": {}}
+    )
 
 
 def _callee_affinity(
@@ -52,6 +56,7 @@ def _callee_affinity(
     workspace: MatchingWorkspace,
     obf_access_trace: AccessTraceDocument,
     non_obf_access_trace: AccessTraceDocument,
+    overridden_non_obf_classes: frozenset[str] = frozenset(),
 ) -> AffinityResult:
     return build_callee_affinity(
         AffinitySignalInputs(
@@ -59,11 +64,39 @@ def _callee_affinity(
             base_scores_matrix=np.zeros((len(workspace.non_obf_signatures), len(workspace.obf_signatures))),
             obf_access_trace=obf_access_trace,
             non_obf_access_trace=non_obf_access_trace,
+            overridden_non_obf_classes=overridden_non_obf_classes,
         )
     )
 
 
 class TestBuildCalleeAffinity:
+    def test_overridden_messages_use_exported_callees(self) -> None:
+        achievement = simple_signature("AchievementEvent")
+        achievement.function_signatures.append(
+            builder_function_access_signature(stable_callees=[_ACHIEVEMENT, _COMMON])
+        )
+        workspace = build_matching_workspace(
+            obf_signatures=[simple_signature(name) for name in _OBF_CLASSES],
+            non_obf_signatures=[achievement, simple_signature("ChatEvent"), simple_signature("SilentEvent")],
+            obf_messages_by_cls={},
+            non_obf_messages_by_cls={},
+        )
+
+        affinity, mask = _callee_affinity(
+            workspace=workspace,
+            obf_access_trace=_access_trace(
+                {"0x1": (["obf_achievement"], [_ACHIEVEMENT, _COMMON]), "0x2": (["obf_chat"], [_CHAT, _COMMON])}
+            ),
+            non_obf_access_trace=_access_trace(
+                {"0x11": (list(_NON_OBF_CLASSES), [_CHAT, _COMMON])}
+            ),
+            overridden_non_obf_classes=frozenset({"AchievementEvent", "SilentEvent"}),
+        )
+
+        assert affinity[0, 0] > affinity[0, 1]
+        assert affinity[1, 1] > affinity[1, 0]
+        assert not mask[2].any()
+
     def test_rare_shared_callee_separates_otherwise_identical_messages(self) -> None:
         workspace = simple_workspace(obf_classes=_OBF_CLASSES, non_obf_classes=_NON_OBF_CLASSES)
         obf_trace = _access_trace(

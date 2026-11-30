@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
 from unittest.mock import patch
@@ -12,6 +13,7 @@ from scripts.mapping.ida_tracer.state.basic_block import (
     DecodedInstruction,
     FunctionScanPlan,
 )
+from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import read_method_signatures
 from scripts.mapping.ida_tracer.tracing import stable_callees
 from scripts.mapping.ida_tracer.tracing.trace_export import (
     build_traced_functions_from_proto_infos,
@@ -34,9 +36,10 @@ def test_shared_native_function_retains_accesses_for_each_alias() -> None:
         for cls in ("ApiKeyEvent", "ShopTokenEvent")
     ]
     trace = AccessTraceDocument(
+        operand_observations_by_message={},
         functions_by_address=build_traced_functions_from_proto_infos(
             {function.name: function for function in functions}
-        )
+        ),
     )
     trace = AccessTraceDocument.model_validate_json(trace.model_dump_json())
 
@@ -62,9 +65,10 @@ def test_shared_aliases_do_not_duplicate_accesses_but_distinct_functions_do() ->
         for name, address in (("First", 100), ("Alias", 100), ("Second", 200))
     ]
     trace = AccessTraceDocument(
+        operand_observations_by_message={},
         functions_by_address=build_traced_functions_from_proto_infos(
             {function.name: function for function in functions}
-        )
+        ),
     )
     signature = build_message_access_signatures_from_trace(
         access_trace=trace,
@@ -120,3 +124,26 @@ def test_stable_callees_include_external_tail_calls_only() -> None:
         )
 
     assert result == ["NormalCall", "TailCall"]
+
+
+def test_core_method_signatures_keep_parameter_types_and_last_address(tmp_path: Path) -> None:
+    cs_dir = tmp_path / "cs"
+    cs_dir.mkdir()
+    (cs_dir / "Core.cs").write_text(
+        """
+class Handler
+{
+    public Handler(); // 0x10-0x20
+    public void Old(int value); // 0x20-0x30
+    public void IFoo.Run<T>(ref Dictionary<string, int[]> value, string label = "a,b"); // 0x20-0x40
+    public void Log(params object[] args); // 0x40-0x50
+    public void Incomplete(in unmapped); // 0x50-0x60
+}
+""",
+        encoding="utf-8",
+    )
+    assert read_method_signatures(cs_dir / "Core.cs") == {
+        0x10: "Handler()",
+        0x20: "void IFoo.Run<T>(Dictionary<string, int[]>, string)",
+        0x40: "void Log(object[])",
+    }

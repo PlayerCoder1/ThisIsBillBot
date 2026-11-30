@@ -1,231 +1,167 @@
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
+from pathlib import Path
 
-NAMESPACE_PATTERN = re.compile(r"^namespace\s+([\w.]+)", re.MULTILINE)
-_TYPE_ACCESS_MODIFIER_PATTERN = r"(?:public|private|internal|protected(?:\s+internal)?|private\s+protected)"
-TYPE_PATTERN = re.compile(
-    rf"{_TYPE_ACCESS_MODIFIER_PATTERN}\s+"
-    r"(?:(?:static|sealed|abstract|partial|readonly)\s+)*(class|struct|interface)\s+(\w+)"
-    r"(?:\s*:\s*([^{\n]+?))?\s*//\s*TypeDefIndex:\s*(\d+)",
-    re.MULTILINE,
+from tree_sitter import Language, Node, Parser
+from tree_sitter_c_sharp import language
+
+_LANGUAGE = Language(language())
+_GENERATED_NAMESPACE = re.compile(
+    rb"(?m)^(\s*namespace )(<PrivateImplementationDetails>\{[0-9a-fA-F-]+\})(?=\r?$)"
 )
-ENUM_PATTERN = re.compile(r"public\s+enum\s+(\w+)\b", re.MULTILINE)
-_ENUM_MEMBER_VALUE_PATTERN = re.compile(r"(\w+)\s*=\s*(-?\d+)")
-_NESTED_TYPE_KW_PATTERN = re.compile(r"\b(?:class|struct|enum)\s+\w+")
+_TYPE_INDEX = re.compile(rb"//\s*TypeDefIndex:\s*(\d+)")
+_TYPES = {"class_declaration", "struct_declaration", "interface_declaration"}
+_NAMESPACE_TRANSLATION = bytes.maketrans(b"<>{}-", b"_____")
+_METHOD_ADDRESS = re.compile(rb"//\s*(0x[0-9A-Fa-f]+)-0x[0-9A-Fa-f]+\s*$")
+_METHOD_NODES = {
+    "method_declaration",
+    "constructor_declaration",
+    "destructor_declaration",
+    "operator_declaration",
+    "conversion_operator_declaration",
+}
+_PARAMETER_MODIFIERS = {"ref", "out", "in", "params", "this", "scoped", "readonly"}
 
 
 @dataclass(frozen=True, slots=True)
-class _Marker:
-    position: int
-    value: str
-    type_def_index: int
-
-
-@dataclass(frozen=True, slots=True)
-class _Span:
-    start: int
-    end: int
+class Declaration:
+    node: Node
+    body: Node
     name: str
-    type_def_index: int | None = None
-    base_clause: str | None = None
+    namespace: str | None
+    parent: str | None
+    index: int | None
+
+    @property
+    def scope(self) -> str:
+        return ".".join(part for part in (self.namespace, self.parent, self.name) if part)
 
 
-def parse_enum_names(code: str) -> frozenset[str]:
-    return frozenset(match.group(1) for match in ENUM_PATTERN.finditer(code))
+def parse_source(source: bytes) -> Node:
+    normalized = _GENERATED_NAMESPACE.sub(
+        lambda match: match[1] + match[2].translate(_NAMESPACE_TRANSLATION), source
+    )
+    return Parser(_LANGUAGE).parse(normalized).root_node
+
+
+def node_text(source: bytes, node: Node) -> str:
+    return source[node.start_byte : node.end_byte].decode("utf-8")
+
+
+def trailing_comment(source: bytes, node: Node) -> bytes:
+    sibling = node.next_named_sibling
+    if sibling is None or sibling.type != "comment" or sibling.start_point.row != node.end_point.row:
+        return b""
+    return source[sibling.start_byte : sibling.end_byte]
+
+
+def modifiers(source: bytes, node: Node) -> set[str]:
+    return {node_text(source, child) for child in node.named_children if child.type == "modifier"}
+
+
+def declarations(
+    source: bytes, root: Node, namespace: str | None = None, parent: str | None = None
+) -> Iterator[Declaration]:
+    for node in root.named_children:
+        body = node.child_by_field_name("body")
+        name_node = node.child_by_field_name("name")
+        if body is None or name_node is None:
+            continue
+        name = node_text(source, name_node)
+        if node.type == "namespace_declaration":
+            scope = namespace
+            if not name.startswith("<PrivateImplementationDetails>"):
+                scope = f"{namespace}.{name}" if namespace else name
+            yield from declarations(source, body, scope, parent)
+        elif node.type in _TYPES or node.type == "enum_declaration":
+            match = _TYPE_INDEX.search(source[name_node.end_byte : body.start_byte])
+            index = int(match[1]) if match else None
+            flags = modifiers(source, node)
+            if node.type == "enum_declaration":
+                if "public" in flags:
+                    yield Declaration(node, body, name, namespace, parent, None)
+                continue
+            child_parent = parent
+            is_generic = any(child.type == "type_parameter_list" for child in node.named_children)
+            if (
+                index is not None
+                and not is_generic
+                and flags & {"public", "private", "internal", "protected"}
+            ):
+                yield Declaration(node, body, name, namespace, parent, index)
+                child_parent = f"{parent}.{name}" if parent else name
+            yield from declarations(source, body, namespace, child_parent)
 
 
 def parse_enum_member_values(code: str) -> dict[str, dict[str, int]]:
+    source = code.encode()
     result: dict[str, dict[str, int]] = {}
-    for match in ENUM_PATTERN.finditer(code):
-        body_span = _get_body_span(match.start(), code)
-        if body_span is None:
+    for declaration in declarations(source, parse_source(source)):
+        if declaration.node.type != "enum_declaration":
             continue
-        body = code[body_span[0] : body_span[1]]
-        members = {
-            member_match.group(1): int(member_match.group(2))
-            for member_match in _ENUM_MEMBER_VALUE_PATTERN.finditer(body)
-        }
+        members: dict[str, int] = {}
+        for member in declaration.body.named_children:
+            if member.type != "enum_member_declaration":
+                continue
+            name = member.child_by_field_name("name")
+            value = member.child_by_field_name("value")
+            if name is not None and value is not None:
+                literal = node_text(source, value)
+                if re.fullmatch(r"-?\d+", literal):
+                    members[node_text(source, name)] = int(literal)
         if members:
-            result[match.group(1)] = members
+            result[declaration.name] = members
     return result
 
 
-def collect_file_descriptor_markers(code: str) -> list[_Marker]:
-    markers: list[_Marker] = []
-    for match in TYPE_PATTERN.finditer(code):
-        declaration = match.group(0)
-        if match.group(1) != "class" or " static " not in declaration:
+def read_method_signatures(path: Path) -> dict[int, str]:
+    source = path.read_text(encoding="utf-8", errors="ignore").encode()
+    stack = [parse_source(source)]
+    signatures: dict[int, str] = {}
+    while stack:
+        node = stack.pop()
+        if node.type not in _METHOD_NODES:
+            if node.type in {
+                "compilation_unit",
+                "namespace_declaration",
+                "declaration_list",
+                "class_declaration",
+                "struct_declaration",
+                "interface_declaration",
+                "ERROR",
+            }:
+                stack.extend(reversed(node.named_children))
             continue
-        direct_body = get_stripped_direct_body(match.start(), code)
-        if "FileDescriptor" not in direct_body:
+        address = _METHOD_ADDRESS.fullmatch(trailing_comment(source, node))
+        parameters = node.child_by_field_name("parameters")
+        if address is None or parameters is None or node.children[-1].type != ";":
             continue
-        markers.append(
-            _Marker(
-                position=match.start(),
-                value=match.group(2),
-                type_def_index=int(match.group(4)),
-            )
+        head = next(
+            child for child in node.children if child.type not in {"modifier", "attribute_list", "comment"}
         )
-    return sorted(markers, key=lambda marker: marker.type_def_index)
-
-
-def collect_namespace_spans(code: str) -> list[_Span]:
-    namespace_spans: list[_Span] = []
-    for match in NAMESPACE_PATTERN.finditer(code):
-        body_span = _get_body_span(match.start(), code)
-        if body_span is None:
+        declaration = source[head.start_byte : parameters.start_byte].decode()
+        parameter_types = [
+            _parameter_type(source, parameter, parameter.child_by_field_name("name"))
+            for parameter in parameters.named_children
+            if parameter.type == "parameter"
+        ]
+        if (params_name := parameters.child_by_field_name("name")) is not None:
+            children = parameters.children
+            last_separator = max(index for index, child in enumerate(children) if child.type in {"(", ","})
+            first = children[last_separator + 1]
+            parameter_types.append(_parameter_type(source, first, params_name))
+        if any(not value for value in parameter_types):
             continue
-        _, end = body_span
-        namespace_spans.append(_Span(start=match.start(), end=end, name=match.group(1)))
-    return namespace_spans
+        signatures[int(address[1], 16)] = f"{' '.join(declaration.split())}({', '.join(parameter_types)})"
+    return signatures
 
 
-def collect_message_spans(code: str) -> list[_Span]:
-    message_spans: list[_Span] = []
-    for match in TYPE_PATTERN.finditer(code):
-        base_clause = match.group(3)
-        if base_clause is None or "IMessage" not in base_clause:
-            continue
-        body_span = _get_body_span(match.start(), code)
-        if body_span is None:
-            continue
-        _, end = body_span
-        message_spans.append(
-            _Span(
-                start=match.start(),
-                end=end,
-                name=match.group(2),
-                type_def_index=int(match.group(4)),
-                base_clause=base_clause,
-            )
-        )
-    return message_spans
-
-
-def collect_type_spans(code: str) -> list[_Span]:
-    type_spans: list[_Span] = []
-    for match in TYPE_PATTERN.finditer(code):
-        body_span = _get_body_span(match.start(), code)
-        if body_span is None:
-            continue
-        _, end = body_span
-        type_spans.append(
-            _Span(
-                start=match.start(),
-                end=end,
-                name=match.group(2),
-                type_def_index=int(match.group(4)),
-                base_clause=match.group(3),
-            )
-        )
-    return type_spans
-
-
-def build_parent_name(
-    current_span: _Span,
-    parent_spans: list[_Span],
-    cache: dict[int, str | None],
-) -> str | None:
-    """Key ancestry caches by span.start so message and type span lists can share them."""
-    if current_span.start in cache:
-        return cache[current_span.start]
-    parent_index = _find_smallest_enclosing_span_index(
-        parent_spans,
-        current_span.start,
-        current_span.end,
-        excluded_start=current_span.start,
-    )
-    if parent_index is None:
-        cache[current_span.start] = None
-        return None
-    parent_span = parent_spans[parent_index]
-    grand_parent_name = build_parent_name(parent_span, parent_spans, cache)
-    result = f"{grand_parent_name}.{parent_span.name}" if grand_parent_name else parent_span.name
-    cache[current_span.start] = result
-    return result
-
-
-def find_smallest_enclosing_span(spans: list[_Span], pos: int) -> _Span | None:
-    best_span: _Span | None = None
-    best_size: int | None = None
-    for span in spans:
-        if span.start < pos <= span.end:
-            current_size = span.end - span.start
-            if best_size is None or current_size < best_size:
-                best_size = current_size
-                best_span = span
-    return best_span
-
-
-def get_stripped_direct_body(start: int, code: str) -> str:
-    return _strip_nested_type_bodies(_get_direct_body(start, code))
-
-
-def _find_smallest_enclosing_span_index(
-    spans: list[_Span],
-    start: int,
-    end: int,
-    excluded_start: int | None = None,
-) -> int | None:
-    best_index: int | None = None
-    best_size: int | None = None
-    for candidate_index, span in enumerate(spans):
-        if excluded_start is not None and span.start == excluded_start:
-            continue
-        if span.start < start <= end <= span.end:
-            current_size = span.end - span.start
-            if best_size is None or current_size < best_size:
-                best_size = current_size
-                best_index = candidate_index
-    return best_index
-
-
-def _get_direct_body(start: int, code: str) -> str:
-    body_span = _get_body_span(start, code)
-    if body_span is None:
+def _parameter_type(source: bytes, node: Node, name: Node | None) -> str:
+    if name is None or name.start_byte == name.end_byte:
         return ""
-    body_start, body_end = body_span
-    return code[body_start:body_end]
-
-
-def _get_body_span(start: int, code: str) -> tuple[int, int] | None:
-    opening_brace_pos = code.find("{", start)
-    if opening_brace_pos == -1:
-        return None
-    closing_brace_pos = _find_matching_brace(opening_brace_pos, code)
-    if closing_brace_pos is None:
-        return None
-    return opening_brace_pos + 1, closing_brace_pos
-
-
-def _strip_nested_type_bodies(code: str) -> str:
-    stripped_chunks: list[str] = []
-    previous_end = 0
-    for match in _NESTED_TYPE_KW_PATTERN.finditer(code):
-        if match.start() < previous_end:
-            continue
-        brace_pos = code.find("{", match.end())
-        if brace_pos == -1:
-            continue
-        closing_brace_pos = _find_matching_brace(brace_pos, code)
-        if closing_brace_pos is None:
-            continue
-        stripped_chunks.append(code[previous_end : brace_pos + 1])
-        stripped_chunks.append("}")
-        previous_end = closing_brace_pos + 1
-    stripped_chunks.append(code[previous_end:])
-    return "".join(stripped_chunks)
-
-
-def _find_matching_brace(opening_brace_pos: int, code: str) -> int | None:
-    depth = 1
-    cursor = opening_brace_pos + 1
-    while cursor < len(code) and depth > 0:
-        if code[cursor] == "{":
-            depth += 1
-        elif code[cursor] == "}":
-            depth -= 1
-        cursor += 1
-    if depth != 0:
-        return None
-    return cursor - 1
+    end = name.end_byte if source[name.start_byte : name.start_byte + 1] == b"@" else name.start_byte
+    tokens = source[node.start_byte : end].decode().split("=", 1)[0].split()
+    while tokens and tokens[0] in _PARAMETER_MODIFIERS:
+        tokens.pop(0)
+    return " ".join(tokens)

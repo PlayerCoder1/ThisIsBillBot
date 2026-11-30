@@ -4,9 +4,10 @@ from typing import Literal, NamedTuple, TypeGuard, override
 
 from pydantic import BaseModel, RootModel, model_validator
 
+from DBDofusUnity.proto_mapper_assembly.field_mapping.operand_provenance import OperandObservation
 from DBDofusUnity.proto_mapper_assembly.interfaces.counter_profile import CounterProfile
-from DBDofusUnity.proto_mapper_assembly.interfaces.field_comparison import FieldComparison
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import (
+    DeclaredFieldShape,
     DumpCSMessage,
     DumpCSMessageField,
     FieldKey,
@@ -17,6 +18,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.field_category import (
     FieldCategoryEnum,
     FieldTypeShape,
 )
+from DBDofusUnity.proto_mapper_assembly.interfaces.field_comparison import FieldComparison
 from DBDofusUnity.proto_mapper_assembly.interfaces.function_access_signature import (
     AccessAtomKey,
     AccessAtomSequenceKey,
@@ -26,7 +28,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.function_access_signature imp
     FunctionSimilarityKey,
     ReturnRole,
 )
-from DBDofusUnity.proto_mapper_assembly.parsers.csharp_signature_utils import get_normalized_short_type_name
+from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import get_normalized_short_type_name
 
 
 class FieldAccessSignatureKey(NamedTuple):
@@ -206,6 +208,7 @@ class TracedFunction(BaseModel):
 class AccessTraceDocument(BaseModel):
     functions_by_address: dict[str, TracedFunction]
     enum_signatures_by_name: dict[str, EnumSignatureEntry] = {}
+    operand_observations_by_message: dict[str, OperandObservation]
 
     def __hash__(self) -> int:
         return id(self).__hash__()
@@ -226,7 +229,6 @@ class FieldAccessSignatures(BaseModel):
     field_key: FieldKey
     field_type_shape: CompactFieldTypeShape
     accesses: list[AccessAtomSignature]
-    # Missing traces are unknown evidence, not empty accesses; exclude this flag from similarity keys.
     is_traced: bool = True
 
     @property
@@ -283,8 +285,14 @@ class MessageAccessSignature(BaseModel):
 
     @cached_property
     def function_similarity_keys(self) -> tuple[FunctionSimilarityKey, ...]:
-        # Deduplicate IL2CPP aliases in stable order: set iteration would change assignment tie-breaks.
         return tuple(dict.fromkeys(sig.similarity_key for sig in self.function_signatures))
+
+    @cached_property
+    def function_positions_by_role(self) -> dict[tuple[ReturnRole, bool], list[int]]:
+        positions: dict[tuple[ReturnRole, bool], list[int]] = defaultdict(list)
+        for index, key in enumerate(self.function_similarity_keys):
+            positions[key.return_role, key.takes_message_parameter].append(index)
+        return positions
 
     @cached_property
     def declared_proto_fields(self) -> tuple[DumpCSMessageField, ...]:
@@ -318,6 +326,10 @@ class MessageAccessSignature(BaseModel):
     @cached_property
     def declared_similarity_fields(self) -> tuple[DumpCSMessageField, ...]:
         return tuple(field for field in self.declared_proto_fields if field.field_key in self.live_field_keys)
+
+    @cached_property
+    def declared_similarity_shapes(self) -> tuple[DeclaredFieldShape, ...]:
+        return tuple(field.declared_field_shape for field in self.declared_similarity_fields)
 
     @cached_property
     def declared_field_count(self) -> int:

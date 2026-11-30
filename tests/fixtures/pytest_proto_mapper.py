@@ -3,16 +3,25 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from tree_sitter import Node
 
 from DBDofusUnity.consts import PROTOS_ROOT
 from DBDofusUnity.proto_mapper_assembly.controllers import game_mappings
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage
+from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import parse_source
 from DBDofusUnity.proto_mapper_assembly.parsers.protobuf_dump_cs import build_dump_cs_messages_from_pb2
 from DBDofusUnity.proto_mapper_assembly.runtime import runtime_store
 from DBDofusUnity.proto_mapper_assembly.runtime.runtime_store import RuntimeDataStore
 from scripts.mapping import export_signature_overrides
 from src.protocol import protocol_game
 from utils.singleton import Singleton
+
+
+def csharp_body(fragment: str) -> tuple[bytes, Node]:
+    source = f"class Fragment {{\n{fragment}\n}}".encode()
+    body = parse_source(source).named_children[0].child_by_field_name("body")
+    assert body is not None
+    return source, body
 
 
 @pytest.fixture

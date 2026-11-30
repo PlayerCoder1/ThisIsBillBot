@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from DBDofusUnity.datas.protos.non_obf.game.common_pb2 import ObjectItemInventory
+from DBDofusUnity.dofus_unity_reader.data_center.data_reader import DataReader
+from DBDofusUnity.dofus_unity_reader.data_center.i18n import I18N
 from PyQt6.QtCore import QPoint, QSize, QTimer, Qt, pyqtSlot
 from PyQt6.QtGui import QIcon, QImage, QPixmap, QResizeEvent, QShowEvent
 from PyQt6.QtWidgets import QGridLayout, QListView, QListWidgetItem, QWidget
@@ -8,11 +10,19 @@ from qfluentwidgets import CaptionLabel, ListWidget, SmoothMode
 
 from src.gui.components.inventory_item_delegate import InventoryItemDelegate
 from src.gui.services.item_icons import ICON_SIZE, item_icon_cache
-from src.gui.utils.item_display import get_item_display
 
 CELL_SIZE = 80
 CELL_SPACING = 6
 GRID_SCROLLBAR_SPACE = 20
+
+
+def _get_item_display(item_id: int) -> tuple[str, int | None]:
+    item = DataReader().item_by_id.get(item_id)
+    fallback = f"Item {item_id}"
+    if item is None:
+        return fallback, None
+    name = I18N().name_by_id.get(item.nameId, fallback) if item.nameId else fallback
+    return name, item.iconId
 
 
 class ItemGridContainer(QWidget):
@@ -69,7 +79,7 @@ class ItemGrid(ListWidget):
     def add_object_item(self, object_item: ObjectItemInventory) -> QListWidgetItem:
         item = QListWidgetItem()
         item.setSizeHint(QSize(CELL_SIZE, CELL_SIZE))
-        name, icon_id = get_item_display(object_item.item.gid)
+        name, icon_id = _get_item_display(object_item.item.gid)
         item.setText(name)
         item.setToolTip(name)
         item.setData(Qt.ItemDataRole.UserRole, object_item.item.quantity)

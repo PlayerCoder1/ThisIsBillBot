@@ -15,6 +15,14 @@
       ]
     },
     {
+      "name": "map_movement",
+      "messages": [
+        "MapMovementRequest",
+        "MapMovementEvent",
+        "MapMovementConfirmRequest"
+      ]
+    },
+    {
       "name": "fight_turn_start_playing",
       "messages": [
         "FightStartingEvent",
@@ -89,7 +97,6 @@
         "ContactWarnOnAchievementCompleteSetRequest",
         "FriendSetStatusShareRequest",
         "FriendSetWarnOnLevelGainRequest",
-        "ContactLookRequest",
         "ContactWarnOnPermanentDeathSetRequest",
         "GuildInformationRequest",
         "GuildInformationRequest",

@@ -4,42 +4,6 @@ from DBDofusUnity.proto_mapper_assembly.parsers._clr_type_utils import (
     extract_map_inner_types,
     extract_repeated_inner_type,
 )
-from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_structure import (
-    ENUM_PATTERN,
-    _Span,
-    build_parent_name,
-    find_smallest_enclosing_span,
-)
-
-
-def build_scoped_type_categories(
-    code: str,
-    type_spans: list[_Span],
-    namespace_spans: list[_Span],
-) -> dict[str, FieldCategoryEnum]:
-    categories: dict[str, FieldCategoryEnum] = {}
-    names_by_start: dict[int, str] = {}
-    parent_cache: dict[int, str | None] = {}
-    for span in type_spans:
-        namespace = find_smallest_enclosing_span(namespace_spans, span.start)
-        name = ".".join(
-            part
-            for part in (
-                namespace.name if namespace else None,
-                build_parent_name(span, type_spans, parent_cache),
-                span.name,
-            )
-            if part
-        )
-        names_by_start[span.start] = name
-        categories[name] = FieldCategoryEnum.MESSAGE
-    for match in ENUM_PATTERN.finditer(code):
-        parent = find_smallest_enclosing_span(type_spans, match.start())
-        namespace = find_smallest_enclosing_span(namespace_spans, match.start())
-        scope = names_by_start[parent.start] if parent else namespace.name if namespace else ""
-        name = f"{scope}.{match.group(1)}" if scope else match.group(1)
-        categories[name] = FieldCategoryEnum.ENUM
-    return categories
 
 
 def resolve_scoped_field_types(

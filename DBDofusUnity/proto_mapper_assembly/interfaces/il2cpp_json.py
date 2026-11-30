@@ -31,6 +31,9 @@ class Il2CppApiDefinition(BaseModel):
 
 class AddressMap(BaseModel):
     method_definitions: list[MethodDefinition] = Field(alias="methodDefinitions")
+    constructed_generic_methods: list[MethodDefinition] = Field(
+        default_factory=list[MethodDefinition], alias="constructedGenericMethods"
+    )
     method_info_pointers: list[MethodInfoPointer] = Field(
         default_factory=list[MethodInfoPointer], alias="methodInfoPointers"
     )

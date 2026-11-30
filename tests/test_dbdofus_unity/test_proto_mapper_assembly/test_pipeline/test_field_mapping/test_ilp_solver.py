@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from DBDofusUnity.proto_mapper_assembly.field_mapping.pulp.solver import solve_field_mapping_ilp
+from DBDofusUnity.proto_mapper_assembly.field_mapping.field_solver import solve_field_mapping_ilp
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage
 from DBDofusUnity.proto_mapper_assembly.runtime.runtime_store import RuntimeDataStore
 from tests.fixtures.proto_mapper.field_builders import scalar_field

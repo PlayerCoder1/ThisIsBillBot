@@ -1,4 +1,5 @@
-from DBDofusUnity.proto_mapper_assembly.parsers._dump_cs_message_body_parser import parse_message_body
+from DBDofusUnity.proto_mapper_assembly.parsers._message_body_scan import parse_message_body
+from tests.fixtures.pytest_proto_mapper import csharp_body
 
 
 class TestMessageBodyParser:
@@ -12,7 +13,7 @@ class TestMessageBodyParser:
             public string Other { get; set; }
         """
 
-        fields, _properties = parse_message_body(stripped_body)
+        fields, _properties = parse_message_body(*csharp_body(stripped_body))
         fields_by_name = {field.field_name: field for field in fields}
 
         assert fields_by_name["name_"].property_name == "Name"
@@ -27,7 +28,7 @@ class TestMessageBodyParser:
             public bool HasName { get; }
         """
 
-        fields, _properties = parse_message_body(stripped_body)
+        fields, _properties = parse_message_body(*csharp_body(stripped_body))
         fields_by_name = {field.field_name: field for field in fields}
 
         assert len(_properties) == 1
@@ -47,7 +48,7 @@ class TestMessageBodyParser:
             public bool fomo { get; }
         """
 
-        fields, _properties = parse_message_body(stripped_body)
+        fields, _properties = parse_message_body(*csharp_body(stripped_body))
         fields_by_name = {field.field_name: field for field in fields}
 
         assert fields_by_name["eqtj"].is_proto_field is True
@@ -74,7 +75,7 @@ class TestMessageBodyParser:
             public int fppg { get; set; }
         """
 
-        fields, _properties = parse_message_body(stripped_body)
+        fields, _properties = parse_message_body(*csharp_body(stripped_body))
         fields_by_name = {field.field_name: field for field in fields}
 
         assert fields_by_name["erpw"].is_proto_field is False
@@ -103,7 +104,7 @@ class TestMessageBodyParser:
             public bool fome { get; }
         """
 
-        fields, properties = parse_message_body(stripped_body)
+        fields, properties = parse_message_body(*csharp_body(stripped_body))
         fields_by_name = {field.field_name: field for field in fields}
         properties_by_name = {property_entry.property_name: property_entry for property_entry in properties}
 
@@ -134,7 +135,7 @@ class TestMessageBodyParser:
         """
 
         fields, _properties = parse_message_body(
-            stripped_body,
+            *csharp_body(stripped_body),
             enum_names=frozenset({"VariantCase"}),
         )
         fields_by_name = {field.field_name: field for field in fields}
@@ -157,7 +158,7 @@ class TestMessageBodyParser:
         """
 
         fields, _properties = parse_message_body(
-            stripped_body,
+            *csharp_body(stripped_body),
             enum_names=frozenset({"ContentOneofCase"}),
         )
         variants_by_name = {field.field_name: field for field in fields if field.is_synthetic_oneof_variant}
@@ -181,7 +182,7 @@ class TestMessageBodyParser:
         """
 
         fields, _properties = parse_message_body(
-            stripped_body,
+            *csharp_body(stripped_body),
             enum_names=frozenset({"ContentOneofCase", "ResultOneofCase"}),
         )
         variants_by_name = {field.field_name: field for field in fields if field.is_synthetic_oneof_variant}
@@ -206,7 +207,7 @@ class TestMessageBodyParser:
         """
 
         fields, _properties = parse_message_body(
-            stripped_body,
+            *csharp_body(stripped_body),
             enum_names=frozenset({"ContentOneofCase"}),
         )
         variants_by_name = {field.field_name: field for field in fields if field.is_synthetic_oneof_variant}
