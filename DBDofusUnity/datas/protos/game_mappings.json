@@ -1373,9 +1373,9 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.breach.BreachEnterInstanceRequest.BreachInstanceInformation": {
-    "obf_msg_namespace": "krl",
+    "obf_msg_namespace": "iwr",
     "field_mapping": {
-      "gaon": "instance_number"
+      "ftnl": "instance_number"
     }
   },
   ".com.ankama.dofus.server.game.protocol.breach.BreachEnterInstanceResponse": {
@@ -2362,11 +2362,11 @@
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.common.BidActivity": {
-    "obf_msg_namespace": "jdf",
+    "obf_msg_namespace": "jdh",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.common.BidActivityResponse": {
-    "obf_msg_namespace": "jdh",
+    "obf_msg_namespace": "jdf",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.common.BreachBranch": {
@@ -5764,7 +5764,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.fight.preparation.FightPlacementSwapPositionsErrorEvent": {
-    "obf_msg_namespace": "jxr",
+    "obf_msg_namespace": "jwu",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.fight.preparation.FightPlacementSwapPositionsEvent": {
@@ -5784,7 +5784,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.fight.preparation.FightPreparationEnterRequest": {
-    "obf_msg_namespace": "jwu",
+    "obf_msg_namespace": "igk",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.fight.preparation.FightReadyRequest": {
@@ -5807,7 +5807,7 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.fight.preparation.FightStartEvent": {
-    "obf_msg_namespace": "hlv",
+    "obf_msg_namespace": "jxr",
     "field_mapping": {}
   },
   ".com.ankama.dofus.server.game.protocol.fight.preparation.FightStartingEvent": {

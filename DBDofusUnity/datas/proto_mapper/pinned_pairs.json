@@ -1,3 +1,8 @@
 {
-  "pairs": []
+  "pairs": [
+    {
+      "obf": "igk",
+      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Fight.Preparation.FightPreparationEnterRequest"
+    }
+  ]
 }
