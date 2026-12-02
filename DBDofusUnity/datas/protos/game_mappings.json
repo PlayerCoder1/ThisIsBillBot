@@ -2669,10 +2669,10 @@
   ".com.ankama.dofus.server.game.protocol.common.FightMark.MarkedCell": {
     "obf_msg_namespace": "lec.lea",
     "field_mapping": {
-      "gcgq": "zone_size",
+      "gcgq": "color",
       "gcgs": "cells_type",
       "gcgt": "id",
-      "gcgu": "color"
+      "gcgu": "zone_size"
     }
   },
   ".com.ankama.dofus.server.game.protocol.common.FightOptionsInformation": {
@@ -4147,6 +4147,14 @@
       "fzla": "cell_id"
     }
   },
+  ".com.ankama.dofus.server.game.protocol.cosmetic.CharacterAppearanceCollection": {
+    "obf_msg_namespace": "ltp",
+    "field_mapping": {
+      "gexu": "max_slots",
+      "gexv": "slots",
+      "gexw": "color_palettes"
+    }
+  },
   ".com.ankama.dofus.server.game.protocol.cosmetic.CharacterAppearanceCollectionEvent": {
     "obf_msg_namespace": "lto",
     "field_mapping": {
@@ -4166,13 +4174,6 @@
     "field_mapping": {
       "gfao": "colors",
       "gfap": "slot"
-    }
-  },
-  ".com.ankama.dofus.server.game.protocol.cosmetic.CharacterFaces": {
-    "obf_msg_namespace": "ltp",
-    "field_mapping": {
-      "gexu": "max_slots",
-      "gexv": "slots"
     }
   },
   ".com.ankama.dofus.server.game.protocol.cosmetic.CharacterUpdateColorsRequest": {
@@ -5855,7 +5856,7 @@
   ".com.ankama.dofus.server.game.protocol.game.action.EntitySpawnInformation.Monster": {
     "obf_msg_namespace": "jqg.jqc",
     "field_mapping": {
-      "fwid": "monster_gid",
+      "fwie": "monster_gid",
       "fwif": "grade",
       "fwih": "level"
     }
@@ -5895,7 +5896,7 @@
       "fwwd": "life_points_lost",
       "fwvc": "life_points_gain",
       "fwvo": "spell_immunity",
-      "fwva": "spell_cool_down_variation",
+      "fwvq": "spell_cool_down_variation",
       "fwvu": "vanish",
       "fwwc": "kill",
       "fwuz": "death",
@@ -5913,7 +5914,7 @@
       "fwvi": "summons",
       "fwvf": "mark_cells",
       "fwvy": "unmark_cells",
-      "fwvq": "trigger_glyph_trap",
+      "fwva": "trigger_glyph_trap",
       "fwvs": "activate_glyph_trap",
       "fwvg": "carry_character",
       "fwvx": "throw_character",
@@ -6071,11 +6072,11 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.game.action.GameActionFightEvent.SpellCoolDownVariation": {
-    "obf_msg_namespace": "jsq.jri",
+    "obf_msg_namespace": "jsq.jqt",
     "field_mapping": {
-      "fwog": "target_id",
-      "fwoh": "spell_id",
-      "fwoi": "value"
+      "fwlp": "value",
+      "fwlq": "spell_id",
+      "fwlr": "target_id"
     }
   },
   ".com.ankama.dofus.server.game.protocol.game.action.GameActionFightEvent.SpellImmunity": {
@@ -6122,7 +6123,7 @@
   ".com.ankama.dofus.server.game.protocol.game.action.GameActionFightEvent.Summons.SummonsByContextInformation": {
     "obf_msg_namespace": "jsq.jrc.jra",
     "field_mapping": {
-      "fwmw": "summons"
+      "fwmv": "summons"
     }
   },
   ".com.ankama.dofus.server.game.protocol.game.action.GameActionFightEvent.Summons.SummonsByContextInformation.SummonContextInformation": {
@@ -6130,7 +6131,7 @@
     "field_mapping": {
       "fwmk": "spawn_information",
       "fwml": "characteristics",
-      "fwmm": "summons",
+      "fwmp": "summons",
       "fwmq": "wave",
       "fwmr": "look"
     }
@@ -6177,11 +6178,11 @@
     }
   },
   ".com.ankama.dofus.server.game.protocol.game.action.GameActionFightEvent.TriggerGlyphTrap": {
-    "obf_msg_namespace": "jsq.jqt",
+    "obf_msg_namespace": "jsq.jri",
     "field_mapping": {
-      "fwlo": "mark_impact_cell",
-      "fwlp": "mark_id",
-      "fwlq": "triggering_character_id"
+      "fwog": "triggering_character_id",
+      "fwoh": "mark_impact_cell",
+      "fwoi": "mark_id"
     }
   },
   ".com.ankama.dofus.server.game.protocol.game.action.GameActionFightEvent.UnmarkCells": {

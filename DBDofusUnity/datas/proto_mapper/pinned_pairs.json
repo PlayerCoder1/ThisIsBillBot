@@ -3,6 +3,44 @@
     {
       "obf": "igk",
       "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Fight.Preparation.FightPreparationEnterRequest"
+    },
+    {
+      "obf": "jqg.jqc",
+      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.EntitySpawnInformation.Monster",
+      "field_mapping_by_obf": {
+        "fwie": "monster_gid"
+      }
+    },
+    {
+      "obf": "jsq.jrc.jra",
+      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.GameActionFightEvent.Summons.SummonsByContextInformation",
+      "field_mapping_by_obf": {
+        "fwmv": "summons"
+      }
+    },
+    {
+      "obf": "jsq.jrc.jra.jqy",
+      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Game.Action.GameActionFightEvent.Summons.SummonsByContextInformation.SummonContextInformation",
+      "field_mapping_by_obf": {
+        "fwmp": "summons"
+      }
+    },
+    {
+      "obf": "lto",
+      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterAppearanceCollectionEvent",
+      "field_mapping_by_obf": {
+        "gexo": "character_faces",
+        "gexp": "character_colors"
+      }
+    },
+    {
+      "obf": "ltp",
+      "non_obf": "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterAppearanceCollection",
+      "field_mapping_by_obf": {
+        "gexu": "max_slots",
+        "gexv": "slots",
+        "gexw": "color_palettes"
+      }
     }
   ]
 }

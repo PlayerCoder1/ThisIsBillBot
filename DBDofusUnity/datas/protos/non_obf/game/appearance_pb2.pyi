@@ -18,19 +18,19 @@ class CharacterAppearanceCollectionEvent(_message.Message):
     __slots__ = ("character_faces", "character_colors")
     CHARACTER_FACES_FIELD_NUMBER: _ClassVar[int]
     CHARACTER_COLORS_FIELD_NUMBER: _ClassVar[int]
-    character_faces: CharacterFaces
-    character_colors: CharacterColors
-    def __init__(self, character_faces: _Optional[_Union[CharacterFaces, _Mapping]] = ..., character_colors: _Optional[_Union[CharacterColors, _Mapping]] = ...) -> None: ...
+    character_faces: CharacterAppearanceCollection
+    character_colors: CharacterAppearanceCollection
+    def __init__(self, character_faces: _Optional[_Union[CharacterAppearanceCollection, _Mapping]] = ..., character_colors: _Optional[_Union[CharacterAppearanceCollection, _Mapping]] = ...) -> None: ...
 
-class CharacterFaces(_message.Message):
-    __slots__ = ("slots", "faces", "max_slots")
+class CharacterAppearanceCollection(_message.Message):
+    __slots__ = ("slots", "color_palettes", "max_slots")
     SLOTS_FIELD_NUMBER: _ClassVar[int]
-    FACES_FIELD_NUMBER: _ClassVar[int]
+    COLOR_PALETTES_FIELD_NUMBER: _ClassVar[int]
     MAX_SLOTS_FIELD_NUMBER: _ClassVar[int]
     slots: int
-    faces: _containers.RepeatedScalarFieldContainer[int]
+    color_palettes: _containers.RepeatedCompositeFieldContainer[ColorPalette]
     max_slots: int
-    def __init__(self, slots: _Optional[int] = ..., faces: _Optional[_Iterable[int]] = ..., max_slots: _Optional[int] = ...) -> None: ...
+    def __init__(self, slots: _Optional[int] = ..., color_palettes: _Optional[_Iterable[_Union[ColorPalette, _Mapping]]] = ..., max_slots: _Optional[int] = ...) -> None: ...
 
 class CharacterColors(_message.Message):
     __slots__ = ("slots", "color_palettes", "max_slots")

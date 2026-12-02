@@ -603079,6 +603079,222 @@
       }
     }
   },
+  "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterAppearanceCollection": {
+    "function_signatures": [
+      {
+        "return_role": "other",
+        "takes_message_parameter": false,
+        "size": 625,
+        "self_accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 28,
+            "index_in_function": 47
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 58
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 28,
+            "index_in_function": 92
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 32,
+            "index_in_function": 100
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 32,
+            "index_in_function": 113
+          }
+        ],
+        "foreign_access_summary": [
+          "field:read",
+          "field:read",
+          "field:read",
+          "field:read"
+        ],
+        "opcode_histogram": {
+          "push": 3,
+          "sub": 1,
+          "cmp": 4,
+          "mov": 56,
+          "jnz": 3,
+          "lea": 7,
+          "call": 16,
+          "test": 20,
+          "jz": 18,
+          "xor": 8,
+          "inc": 2,
+          "jmp": 3,
+          "jle": 1,
+          "jge": 2,
+          "add": 1,
+          "pop": 3,
+          "retn": 1
+        },
+        "stable_callees": [
+          "Core.dll/Core/UILogic/Inventory/Uis/PlayerInventory/AppearanceData::AppearanceData/0",
+          "Core.dll/Core/UILogic/Inventory/Uis/PlayerInventory/ColorSet::ColorSet/2",
+          "mscorlib.dll/System/Array::Clear/3"
+        ],
+        "cfg_stats": {
+          "basic_block_count": 34,
+          "edge_count": 56,
+          "back_edge_count": 1,
+          "max_block_depth": 24
+        }
+      }
+    ],
+    "field_signatures": {
+      "MaxSlots": {
+        "field_key": [
+          24,
+          "maxSlots_"
+        ],
+        "field_type_shape": "number",
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 58
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 58
+          }
+        ]
+      },
+      "Slots": {
+        "field_key": [
+          28,
+          "slots_"
+        ],
+        "field_type_shape": "number",
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 28,
+            "index_in_function": 47
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 28,
+            "index_in_function": 92
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 28,
+            "index_in_function": 47
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 28,
+            "index_in_function": 92
+          }
+        ]
+      },
+      "ColorPalettes": {
+        "field_key": [
+          32,
+          "colorPalettes_"
+        ],
+        "field_type_shape": [
+          "repeated",
+          "message"
+        ],
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 32,
+            "index_in_function": 100
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 32,
+            "index_in_function": 113
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 32,
+            "index_in_function": 100
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 32,
+            "index_in_function": 113
+          }
+        ]
+      }
+    },
+    "obf_field_binding_by_non_obf_property_name": {
+      "MaxSlots": {
+        "obf_field_name": "feir",
+        "obf_memory_offset": 24
+      },
+      "Slots": {
+        "obf_field_name": "feit",
+        "obf_memory_offset": 28
+      },
+      "ColorPalettes": {
+        "obf_field_name": "feiw",
+        "obf_memory_offset": 32
+      }
+    }
+  },
   "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterAppearanceCollectionEvent": {
     "function_signatures": [
       {
@@ -603501,156 +603717,6 @@
             "field_type_shape": "number",
             "field_offset": 32,
             "index_in_function": 25
-          }
-        ]
-      }
-    }
-  },
-  "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterFaces": {
-    "function_signatures": [
-      {
-        "return_role": "other",
-        "takes_message_parameter": false,
-        "size": 625,
-        "self_accesses": [
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 24,
-            "index_in_function": 47
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 40,
-            "index_in_function": 58
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 24,
-            "index_in_function": 92
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": [
-              "repeated",
-              "message"
-            ],
-            "field_offset": 32,
-            "index_in_function": 100
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": [
-              "repeated",
-              "message"
-            ],
-            "field_offset": 32,
-            "index_in_function": 113
-          }
-        ],
-        "foreign_access_summary": [
-          "field:read",
-          "field:read",
-          "field:read",
-          "field:read"
-        ],
-        "opcode_histogram": {
-          "push": 3,
-          "sub": 1,
-          "cmp": 4,
-          "mov": 56,
-          "jnz": 3,
-          "lea": 7,
-          "call": 16,
-          "test": 20,
-          "jz": 18,
-          "xor": 8,
-          "inc": 2,
-          "jmp": 3,
-          "jle": 1,
-          "jge": 2,
-          "add": 1,
-          "pop": 3,
-          "retn": 1
-        },
-        "stable_callees": [
-          "Core.dll/Core/UILogic/Inventory/Uis/PlayerInventory/AppearanceData::AppearanceData/0",
-          "Core.dll/Core/UILogic/Inventory/Uis/PlayerInventory/ColorSet::ColorSet/2",
-          "mscorlib.dll/System/Array::Clear/3"
-        ],
-        "cfg_stats": {
-          "basic_block_count": 34,
-          "edge_count": 56,
-          "back_edge_count": 1,
-          "max_block_depth": 24
-        }
-      }
-    ],
-    "field_signatures": {
-      "MaxSlots": {
-        "field_key": [
-          40,
-          "maxSlots_"
-        ],
-        "field_type_shape": "number",
-        "accesses": [
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 40,
-            "index_in_function": 58
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 40,
-            "index_in_function": 58
-          }
-        ]
-      },
-      "Slots": {
-        "field_key": [
-          24,
-          "slots_"
-        ],
-        "field_type_shape": "number",
-        "accesses": [
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 24,
-            "index_in_function": 47
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 24,
-            "index_in_function": 92
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 24,
-            "index_in_function": 47
-          },
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 24,
-            "index_in_function": 92
           }
         ]
       }
@@ -663614,7 +663680,7 @@
             "entry_type": "field",
             "access_kind": "read",
             "field_type_shape": "number",
-            "field_offset": 36,
+            "field_offset": 24,
             "index_in_function": 195
           },
           {
@@ -663775,7 +663841,7 @@
             "entry_type": "field",
             "access_kind": "read",
             "field_type_shape": "number",
-            "field_offset": 36,
+            "field_offset": 24,
             "index_in_function": 83
           },
           {
@@ -663887,6 +663953,64 @@
       }
     ],
     "field_signatures": {
+      "MonsterGid": {
+        "field_key": [
+          24,
+          "monsterGid_"
+        ],
+        "field_type_shape": "number",
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 195
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 195
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
+            "index_in_function": 83
+          }
+        ]
+      },
       "Grade": {
         "field_key": [
           32,
@@ -668501,10 +668625,10 @@
           }
         ]
       },
-      "SpellCoolDownVariation": {
+      "TriggerGlyphTrap": {
         "field_key": [
           40,
-          "SpellCoolDownVariation"
+          "TriggerGlyphTrap"
         ],
         "field_type_shape": [
           "message",
@@ -669907,10 +670031,10 @@
           }
         ]
       },
-      "TriggerGlyphTrap": {
+      "SpellCoolDownVariation": {
         "field_key": [
           40,
-          "TriggerGlyphTrap"
+          "SpellCoolDownVariation"
         ],
         "field_type_shape": [
           "message",
@@ -674838,27 +674962,27 @@
       {
         "return_role": "void",
         "takes_message_parameter": false,
-        "size": 159,
+        "size": 161,
         "self_accesses": [
           {
             "entry_type": "field",
             "access_kind": "read",
             "field_type_shape": "number",
-            "field_offset": 24,
+            "field_offset": 36,
             "index_in_function": 16
           },
           {
             "entry_type": "field",
             "access_kind": "read",
             "field_type_shape": "number",
-            "field_offset": 32,
+            "field_offset": 24,
             "index_in_function": 22
           },
           {
             "entry_type": "field",
             "access_kind": "read",
             "field_type_shape": "number",
-            "field_offset": 36,
+            "field_offset": 24,
             "index_in_function": 28
           }
         ],
@@ -674889,38 +675013,6 @@
       }
     ],
     "field_signatures": {
-      "TargetId": {
-        "field_key": [
-          24,
-          "targetId_"
-        ],
-        "field_type_shape": "number",
-        "accesses": [
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 24,
-            "index_in_function": 16
-          }
-        ]
-      },
-      "SpellId": {
-        "field_key": [
-          32,
-          "spellId_"
-        ],
-        "field_type_shape": "number",
-        "accesses": [
-          {
-            "entry_type": "field",
-            "access_kind": "read",
-            "field_type_shape": "number",
-            "field_offset": 32,
-            "index_in_function": 22
-          }
-        ]
-      },
       "Value": {
         "field_key": [
           36,
@@ -674933,6 +675025,22 @@
             "access_kind": "read",
             "field_type_shape": "number",
             "field_offset": 36,
+            "index_in_function": 16
+          }
+        ]
+      },
+      "TargetId": {
+        "field_key": [
+          24,
+          "targetId_"
+        ],
+        "field_type_shape": "number",
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 24,
             "index_in_function": 28
           }
         ]
@@ -676541,7 +676649,70 @@
         }
       }
     ],
-    "field_signatures": {}
+    "field_signatures": {
+      "Summons": {
+        "field_key": [
+          24,
+          "summons_"
+        ],
+        "field_type_shape": [
+          "repeated",
+          "message"
+        ],
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 24,
+            "index_in_function": 78
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 24,
+            "index_in_function": 78
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 24,
+            "index_in_function": 78
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 24,
+            "index_in_function": 78
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 24,
+            "index_in_function": 78
+          }
+        ]
+      }
+    }
   },
   "GameActionFightEvent.Types.Summons.Types.SummonsByContextInformation.Types.SummonContextInformation": {
     "function_signatures": [
@@ -676557,7 +676728,7 @@
               "repeated",
               "message"
             ],
-            "field_offset": 64,
+            "field_offset": 56,
             "index_in_function": 91
           },
           {
@@ -676846,7 +677017,7 @@
               "repeated",
               "message"
             ],
-            "field_offset": 64,
+            "field_offset": 56,
             "index_in_function": 83
           },
           {
@@ -677326,6 +677497,88 @@
               "message"
             ],
             "field_offset": 48,
+            "index_in_function": 83
+          }
+        ]
+      },
+      "Summons": {
+        "field_key": [
+          56,
+          "summons_"
+        ],
+        "field_type_shape": [
+          "repeated",
+          "message"
+        ],
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 56,
+            "index_in_function": 91
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 56,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 56,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 56,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 56,
+            "index_in_function": 83
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 56,
+            "index_in_function": 91
+          },
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": [
+              "repeated",
+              "message"
+            ],
+            "field_offset": 56,
             "index_in_function": 83
           }
         ]
@@ -681373,13 +681626,13 @@
       {
         "return_role": "void",
         "takes_message_parameter": false,
-        "size": 161,
+        "size": 159,
         "self_accesses": [
           {
             "entry_type": "field",
             "access_kind": "read",
             "field_type_shape": "number",
-            "field_offset": 24,
+            "field_offset": 32,
             "index_in_function": 16
           },
           {
@@ -681393,7 +681646,7 @@
             "entry_type": "field",
             "access_kind": "read",
             "field_type_shape": "number",
-            "field_offset": 40,
+            "field_offset": 24,
             "index_in_function": 28
           }
         ],
@@ -681424,6 +681677,22 @@
       }
     ],
     "field_signatures": {
+      "TriggeringCharacterId": {
+        "field_key": [
+          32,
+          "triggeringCharacterId_"
+        ],
+        "field_type_shape": "number",
+        "accesses": [
+          {
+            "entry_type": "field",
+            "access_kind": "read",
+            "field_type_shape": "number",
+            "field_offset": 32,
+            "index_in_function": 16
+          }
+        ]
+      },
       "MarkImpactCell": {
         "field_key": [
           28,
@@ -681452,7 +681721,7 @@
             "access_kind": "read",
             "field_type_shape": "number",
             "field_offset": 24,
-            "index_in_function": 16
+            "index_in_function": 28
           }
         ]
       }

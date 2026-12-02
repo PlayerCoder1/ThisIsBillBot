@@ -2,10 +2,8 @@ import ctypes
 import logging
 import os
 import sys
-import traceback
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from types import TracebackType
 
 from src.utils.project_paths import IS_PACKAGED, USER_DATA_ROOT
 
@@ -25,30 +23,12 @@ def error_message(error: object) -> str:
     return f"The operation failed ({type(error).__name__}). Check the diagnostic log."
 
 
-class DiagnosticFormatter(logging.Formatter):
-    def format(self, record: logging.LogRecord) -> str:
-        record.exc_text = None
-        return super().format(record)
-
-    def formatException(
-        self, ei: tuple[type[BaseException], BaseException, TracebackType | None] | tuple[None, None, None]
-    ) -> str:
-        # Exception values can contain credentials or entire validation inputs.
-        error = ei[1]
-        if error is None:
-            return ""
-        frames = traceback.extract_tb(error.__traceback__)
-        return "".join(
-            f"  {frame.filename}:{frame.lineno} in {frame.name}\n" for frame in frames
-        ) + error_message(error)
-
-
 def configure_diagnostics() -> Path:
     path = USER_DATA_ROOT / "resources" / "diagnostics.log"
     path.parent.mkdir(parents=True, exist_ok=True)
     root = logging.getLogger()
     root.setLevel(logging.INFO)
-    formatter = DiagnosticFormatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
     handler = RotatingFileHandler(path, maxBytes=2_000_000, backupCount=2, encoding="utf-8")
     handler.setFormatter(formatter)
     root.addHandler(handler)

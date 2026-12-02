@@ -5,13 +5,13 @@ import "common.proto";
 package com.ankama.dofus.server.game.protocol.cosmetic;
 
 message CharacterAppearanceCollectionEvent {
-	.com.ankama.dofus.server.game.protocol.cosmetic.CharacterFaces character_faces = 1;
-	.com.ankama.dofus.server.game.protocol.cosmetic.CharacterColors character_colors = 2;
+	CharacterAppearanceCollection character_faces = 1;
+	CharacterAppearanceCollection character_colors = 2;
 }
 
-message CharacterFaces {
+message CharacterAppearanceCollection {
 	int32 slots = 1;
-	repeated int32 faces = 2;
+	repeated ColorPalette color_palettes = 2;
 	int32 max_slots = 3;
 }
 

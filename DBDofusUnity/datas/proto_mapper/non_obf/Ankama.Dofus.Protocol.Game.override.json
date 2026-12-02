@@ -26574,13 +26574,65 @@
     "parent_name": null,
     "base_class_name": null
   },
+  "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterAppearanceCollection": {
+    "file_descriptor": "AppearanceReflection",
+    "name": "CharacterAppearanceCollection",
+    "fields": [
+      {
+        "clr_type": "int",
+        "normalized_type": "int",
+        "category": "number",
+        "memory_offset": 0,
+        "field_name": "slots_",
+        "is_proto_field": true,
+        "property_name": "Slots",
+        "proto_decl_order": 1,
+        "oneof_group_name": null,
+        "is_synthetic_oneof_variant": false,
+        "enum_key_type": null,
+        "enum_value_type": null
+      },
+      {
+        "clr_type": "RepeatedField<ColorPalette>",
+        "normalized_type": "RepeatedField<ColorPalette>",
+        "category": "repeated",
+        "memory_offset": 0,
+        "field_name": "colorPalettes_",
+        "is_proto_field": true,
+        "property_name": "ColorPalettes",
+        "proto_decl_order": 2,
+        "oneof_group_name": null,
+        "is_synthetic_oneof_variant": false,
+        "enum_key_type": null,
+        "enum_value_type": null
+      },
+      {
+        "clr_type": "int",
+        "normalized_type": "int",
+        "category": "number",
+        "memory_offset": 0,
+        "field_name": "maxSlots_",
+        "is_proto_field": true,
+        "property_name": "MaxSlots",
+        "proto_decl_order": 3,
+        "oneof_group_name": null,
+        "is_synthetic_oneof_variant": false,
+        "enum_key_type": null,
+        "enum_value_type": null
+      }
+    ],
+    "properties": [],
+    "namespace": "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic",
+    "parent_name": null,
+    "base_class_name": null
+  },
   "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterAppearanceCollectionEvent": {
     "file_descriptor": "AppearanceReflection",
     "name": "CharacterAppearanceCollectionEvent",
     "fields": [
       {
-        "clr_type": "CharacterFaces",
-        "normalized_type": "CharacterFaces",
+        "clr_type": "CharacterAppearanceCollection",
+        "normalized_type": "CharacterAppearanceCollection",
         "category": "message",
         "memory_offset": 24,
         "field_name": "characterFaces_",
@@ -26593,8 +26645,8 @@
         "enum_value_type": null
       },
       {
-        "clr_type": "CharacterColors",
-        "normalized_type": "CharacterColors",
+        "clr_type": "CharacterAppearanceCollection",
+        "normalized_type": "CharacterAppearanceCollection",
         "category": "message",
         "memory_offset": 32,
         "field_name": "characterColors_",
@@ -26691,58 +26743,6 @@
         "is_proto_field": true,
         "property_name": "Slot",
         "proto_decl_order": 2,
-        "oneof_group_name": null,
-        "is_synthetic_oneof_variant": false,
-        "enum_key_type": null,
-        "enum_value_type": null
-      }
-    ],
-    "properties": [],
-    "namespace": "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic",
-    "parent_name": null,
-    "base_class_name": null
-  },
-  "Com.Ankama.Dofus.Server.Game.Protocol.Cosmetic.CharacterFaces": {
-    "file_descriptor": "AppearanceReflection",
-    "name": "CharacterFaces",
-    "fields": [
-      {
-        "clr_type": "int",
-        "normalized_type": "int",
-        "category": "number",
-        "memory_offset": 24,
-        "field_name": "slots_",
-        "is_proto_field": true,
-        "property_name": "Slots",
-        "proto_decl_order": 1,
-        "oneof_group_name": null,
-        "is_synthetic_oneof_variant": false,
-        "enum_key_type": null,
-        "enum_value_type": null
-      },
-      {
-        "clr_type": "RepeatedField<int>",
-        "normalized_type": "RepeatedField<int>",
-        "category": "repeated",
-        "memory_offset": 32,
-        "field_name": "faces_",
-        "is_proto_field": true,
-        "property_name": "Faces",
-        "proto_decl_order": 2,
-        "oneof_group_name": null,
-        "is_synthetic_oneof_variant": false,
-        "enum_key_type": null,
-        "enum_value_type": null
-      },
-      {
-        "clr_type": "int",
-        "normalized_type": "int",
-        "category": "number",
-        "memory_offset": 40,
-        "field_name": "maxSlots_",
-        "is_proto_field": true,
-        "property_name": "MaxSlots",
-        "proto_decl_order": 3,
         "oneof_group_name": null,
         "is_synthetic_oneof_variant": false,
         "enum_key_type": null,

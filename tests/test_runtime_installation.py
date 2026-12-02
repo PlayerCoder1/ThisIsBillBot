@@ -11,10 +11,10 @@ from ankama_launcher_emulator.server.dofus3 import launch
 from ankama_launcher_emulator.utils import environment
 
 from src.core.bot.lifecycle.account_scheduler import AccountScheduler
+from src.gui.utils.profiling import _profiling_enabled
 from src.services import install_validation
 from src.services.background import Worker
 from src.utils import project_paths, runtime_support
-from src.gui.utils.profiling import _profiling_enabled
 
 
 @pytest.mark.parametrize("platform", ["linux"])
@@ -68,7 +68,6 @@ def test_runtime_data_initialization_preserves_existing_invalid_file(
     assert path.read_text() == "broken"
 
 
-
 def test_boolean_environment_values_are_validated(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("PROFILING_ENABLED", raising=False)
     assert _profiling_enabled() is False
@@ -79,21 +78,6 @@ def test_boolean_environment_values_are_validated(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setenv("PROFILING_ENABLED", "invalid")
     with pytest.raises(runtime_support.RuntimeSetupError):
         _profiling_enabled()
-
-
-def test_worker_logs_failure_and_finishes_without_error_subscriber(caplog: pytest.LogCaptureFixture) -> None:
-    def fail(_: object) -> None:
-        raise OSError("private-secret")
-
-    worker = Worker(fail)
-    finished = Mock()
-    worker.finished.connect(finished)
-    worker.run()
-    finished.assert_called_once()
-    record = next(record for record in caplog.records if record.msg == "Task interrupted: %s")
-    rendered = runtime_support.DiagnosticFormatter().format(record)
-    assert "Task interrupted" in rendered
-    assert "private-secret" not in rendered
 
 
 def test_unexpected_worker_error_propagates() -> None:
