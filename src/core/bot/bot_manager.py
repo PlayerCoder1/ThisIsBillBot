@@ -42,7 +42,7 @@ from src.core.signals.shared_farm_signals import SharedSignals
 from src.core.socket_network.socket_client import SocketClient
 from src.services.background import run_in_background
 from src.services.user_activity import UserActivityService
-from src.utils.runtime_support import error_message
+from utils.runtime_support import error_message
 
 logger = logging.getLogger()
 

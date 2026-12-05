@@ -6,12 +6,12 @@ from ankama_launcher_emulator.interfaces.schedule_profile import (
     ProxiesFile,
     ProxyConfig,
 )
-from ankama_launcher_emulator.utils.atomic_file import (
+from utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )
 
-from src.utils.runtime_support import RuntimeSetupError
+from utils.runtime_support import RuntimeSetupError
 from utils.singleton import Singleton
 
 

@@ -5,7 +5,7 @@ from src.core.behaviors.sale_hotel.sale_hotel_sell_behavior import (
     SaleHotelSellBehavior,
 )
 from src.core.behaviors.storage.mule.mule_accept_behavior import MuleAcceptBehavior
-from src.utils.project_paths import IS_PACKAGED
+from utils.project_paths import IS_PACKAGED
 
 USABLE_BEHAVIORS: list[type[Behavior]] = [
     MuleAcceptBehavior,

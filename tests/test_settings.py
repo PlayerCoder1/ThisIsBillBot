@@ -7,7 +7,7 @@ from src.controller import settings as settings_module
 from src.controller.settings import SettingsService
 from src.core.config import BehaviorSettings, GlobalSettings
 from src.core.bot.bot import Bot
-from src.utils.runtime_support import RuntimeSetupError
+from utils.runtime_support import RuntimeSetupError
 
 
 def test_settings_roundtrip_and_failed_write_preserve_previous_configuration(

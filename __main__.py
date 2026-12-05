@@ -16,7 +16,7 @@ if __name__ == "__main__" and getattr(sys, "frozen", False):
 
     velopack.App().run()
 
-from src.utils.project_paths import BUNDLE_ROOT
+from utils.project_paths import BUNDLE_ROOT
 lazy import src.services.game_version as game_version
 lazy import src.services.install_validation as install_validation
 lazy from src.controller.bot_config import BotConfigService
@@ -26,8 +26,8 @@ if not getattr(sys, "frozen", False):
     for import_root in (BUNDLE_ROOT, BUNDLE_ROOT / "DBDofusUnity", BUNDLE_ROOT / "AnkamaLauncherEmulator"):
         sys.path.insert(0, str(import_root))
 
-from src.utils.project_paths import ENV_PATH, ensure_packaged_runtime_data
-from src.utils.runtime_support import (
+from utils.project_paths import ENV_PATH, ensure_packaged_runtime_data
+from utils.runtime_support import (
     RuntimeSetupError,
     check_platform,
     configure_browser_path,

@@ -19,7 +19,7 @@ from ankama_launcher_emulator.utils.proxy import (
 )
 from pydantic import BaseModel
 
-from src.utils.runtime_support import RuntimeSetupError
+from utils.runtime_support import RuntimeSetupError
 from utils.singleton import Singleton
 
 logger = logging.getLogger()

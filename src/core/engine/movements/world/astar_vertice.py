@@ -9,7 +9,7 @@ from src.core.engine.contexts import WorldPathContext
 from src.core.engine.movements.world.edge import iter_valid_outgoing_edges
 from src.core.engine.movements.world.map_position import get_dist_to_maps
 from src.core.signals.world_signals import WorldSignals
-from src.utils.astar import Astar, Node
+from src.core.engine.movements.world.astar import Astar, Node
 
 
 @dataclass

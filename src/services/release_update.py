@@ -4,7 +4,7 @@ from threading import Event
 
 import velopack
 
-from src.utils.project_paths import PROJECT_ROOT
+from utils.project_paths import PROJECT_ROOT
 
 REPOSITORY_URL = "https://github.com/Valentin-alix/AstraBot"
 logger = logging.getLogger(__name__)

@@ -8,9 +8,9 @@ from urllib.parse import unquote, urlparse
 from playwright.async_api import BrowserContext, Error, ProxySettings, async_playwright
 
 from ankama_launcher_emulator.consts import DEBUG_TRACES_DIR
-from src.utils.runtime_support import RuntimeSetupError, configure_browser_path
+from utils.runtime_support import RuntimeSetupError, configure_browser_path
 from src.services.install_validation import browser_repair_message
-from src.utils.project_paths import IS_PACKAGED
+from utils.project_paths import IS_PACKAGED
 
 BROWSER_ARGS = ["--no-sandbox", "--disable-blink-features=AutomationControlled", "--window-position=0,0"]
 _TRACE_RETENTION_DAYS = 7

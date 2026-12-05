@@ -6,7 +6,7 @@ from utils.singleton import Singleton
 from filelock import FileLock
 from pydantic import ValidationError
 
-from src.utils.runtime_support import RuntimeSetupError
+from utils.runtime_support import RuntimeSetupError
 
 from ankama_launcher_emulator.consts import BOTS_STORAGE_PATH
 from ankama_launcher_emulator.controller.mail_account import (
@@ -23,7 +23,7 @@ from ankama_launcher_emulator.interfaces.zaap_files import UserAccount
 from ankama_launcher_emulator.quarantine_signals import (
     quarantine_signals,
 )
-from ankama_launcher_emulator.utils.atomic_file import (
+from utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )

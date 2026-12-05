@@ -30,7 +30,7 @@ from DBDofusUnity.consts import PINNED_PAIRS_FILE
 from src.core.signals.log_signals import LogSignals
 from src.gui.pages.account.debug.logs_panel import LogsPanel
 from src.gui.pages.account.debug.message_table import MessageTable
-from src.gui.utils.profiling import profiled_slot
+from src.gui.profiling import profiled_slot
 from src.protocol import initialize_protocol
 from src.protocol.message import MessageInfo
 from src.protocol.message_names import (
@@ -40,7 +40,7 @@ from src.protocol.message_names import (
 )
 from src.protocol.protocol_game import POOL
 from src.services.debug_recorder import DebugRecorder
-from src.utils.project_paths import IS_PACKAGED
+from utils.project_paths import IS_PACKAGED
 lazy from DBDofusUnity.proto_mapper_assembly.controllers.pinned_pairs import (
     upsert_pinned_field_mapping,
     upsert_pinned_pair,

@@ -34,7 +34,7 @@ from src.consts import MAX_BOTS_PER_SCHEDULE_PROFILE
 from src.controller.settings import SettingsService
 from src.core.bot.lifecycle.operation_pool import OperationPool
 from src.services.user_activity import UserActivityService
-from src.utils.runtime_support import RuntimeSetupError, error_message
+from utils.runtime_support import RuntimeSetupError, error_message
 
 logger = logging.getLogger()
 

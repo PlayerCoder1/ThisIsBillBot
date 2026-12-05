@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 from DBDofusUnity.dofus_unity_reader.game_constants.job import JobEnum
 from DBDofusUnity.dofus_unity_reader.game_constants.map_id import MapIdEnum
-from src.utils.project_paths import IS_PACKAGED
+from utils.project_paths import IS_PACKAGED
 
 ENABLE_MSG_CAPTURE = not IS_PACKAGED
 

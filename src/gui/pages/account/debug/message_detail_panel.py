@@ -16,7 +16,7 @@ from qfluentwidgets import (
 from qfluentwidgets.components.widgets.tool_tip import ToolTipFilter
 
 from src.gui.components.qfluent_widget.dynamic_tree_widget import DynamicTreeWidget
-from src.utils.project_paths import IS_PACKAGED
+from utils.project_paths import IS_PACKAGED
 
 ABSENT_FIELD_DISPLAY_VALUE = "<absent>"
 

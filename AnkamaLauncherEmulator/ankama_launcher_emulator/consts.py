@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from src.utils.project_paths import ENV_PATH, USER_DATA_ROOT
+from utils.project_paths import ENV_PATH, USER_DATA_ROOT
 
 load_dotenv(ENV_PATH)
 LAUNCHER_PORT = 26116

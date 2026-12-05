@@ -13,7 +13,7 @@ from qfluentwidgets import SingleDirectionScrollArea, SmoothMode, TableView
 from src.gui.components.table.column_info import ColumnInfo
 from src.gui.components.table.filter_header_view import FilterHeaderView
 from src.gui.components.table.multi_filter_proxy import MultiColumnFilterProxyModel
-from src.gui.utils.profiling import profiled_slot
+from src.gui.profiling import profiled_slot
 
 
 class CustomTableModelSignal(QObject):

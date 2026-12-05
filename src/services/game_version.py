@@ -6,8 +6,8 @@ from ankama_launcher_emulator.interfaces.ankama_release import ReleaseJson
 from ankama_launcher_emulator.utils.environment import RELEASE_JSON_PATH
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
-from src.utils.project_paths import BUNDLE_ROOT
-from src.utils.runtime_support import RuntimeSetupError
+from utils.project_paths import BUNDLE_ROOT
+from utils.runtime_support import RuntimeSetupError
 
 CYTRUS_URL = "https://cytrus.cdn.ankama.com/cytrus.json"
 VERSION_PATH = BUNDLE_ROOT / "VERSION"

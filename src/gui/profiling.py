@@ -5,8 +5,8 @@ from collections.abc import Callable
 from time import perf_counter
 from typing import Final, ParamSpec, TypeVar
 
-from src.utils.project_paths import IS_PACKAGED
-from src.utils.runtime_support import RuntimeSetupError
+from utils.project_paths import IS_PACKAGED
+from utils.runtime_support import RuntimeSetupError
 
 P = ParamSpec("P")
 R = TypeVar("R")

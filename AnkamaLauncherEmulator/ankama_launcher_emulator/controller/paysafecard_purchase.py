@@ -8,7 +8,7 @@ from ankama_launcher_emulator.interfaces.paysafecard import (
     PaysafecardPurchase,
     PaysafecardPurchaseStatus,
 )
-from ankama_launcher_emulator.utils.atomic_file import (
+from utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )

@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (
 
 from src.core.signals.world_signals import WorldSignals
 from src.gui.services.worldmap_tiles import TILE_SIZE, worldmap_tile_cache
-from src.gui.utils.profiling import profiled_slot
+from src.gui.profiling import profiled_slot
 
 type Coord = tuple[int, int]
 type RGBColor = tuple[int, int, int]

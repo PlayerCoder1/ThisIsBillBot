@@ -11,7 +11,7 @@ def test_packaging_disables_capture_and_profiling(packaged: bool) -> None:
 import sys
 sys.frozen = {packaged!r}
 from src.core.config import ENABLE_MSG_CAPTURE
-from src.gui.utils.profiling import PROFILING_ENABLED
+from src.gui.profiling import PROFILING_ENABLED
 assert ENABLE_MSG_CAPTURE is {(not packaged)!r}
 assert PROFILING_ENABLED is {(not packaged)!r}
 """

@@ -10,7 +10,7 @@ from qfluentwidgets.components.dialog_box.dialog import MessageBox
 
 from src.gui.pages.settings.settings_overview import SettingsOverview
 from src.services.background import run_in_background
-from src.utils.runtime_support import RuntimeSetupError, error_message
+from utils.runtime_support import RuntimeSetupError, error_message
 
 logger = logging.getLogger(__name__)
 SAVE_DELAY_MS = 2_000

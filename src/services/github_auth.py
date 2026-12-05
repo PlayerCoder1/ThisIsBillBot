@@ -8,8 +8,8 @@ from time import monotonic, time
 import requests
 from pydantic import BaseModel, PositiveInt, SecretStr, ValidationError
 
-from src.utils.project_paths import BUNDLE_ROOT, IS_PACKAGED
-from src.utils.runtime_support import RuntimeSetupError
+from utils.project_paths import BUNDLE_ROOT, IS_PACKAGED
+from utils.runtime_support import RuntimeSetupError
 
 CLIENT_ID_ENV = "ASTRABOT_GITHUB_CLIENT_ID"
 DEVICE_PAGE = "https://github.com/login/device"

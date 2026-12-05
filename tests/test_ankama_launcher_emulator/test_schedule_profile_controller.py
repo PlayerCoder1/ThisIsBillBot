@@ -3,7 +3,7 @@ import pytest
 from ankama_launcher_emulator.controller.proxy import ProxyController
 from ankama_launcher_emulator.controller.schedule_profile import ScheduleProfileController
 from ankama_launcher_emulator.interfaces.schedule_profile import ProxyConfig, ScheduleProfile, TimeSlot
-from src.utils.runtime_support import RuntimeSetupError
+from utils.runtime_support import RuntimeSetupError
 
 
 def test_profile_can_be_created_without_name_or_proxy() -> None:

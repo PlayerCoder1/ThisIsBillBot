@@ -5,7 +5,7 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 from qfluentwidgets import Theme, setTheme, setThemeColor
 
-from src.utils.project_paths import BUNDLE_ROOT
+from utils.project_paths import BUNDLE_ROOT
 
 
 class Application(QApplication):

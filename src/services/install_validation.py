@@ -5,12 +5,12 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 import msgspec
-lazy from ankama_launcher_emulator.utils.atomic_file import atomic_write_text
+lazy from utils.atomic_file import atomic_write_text
 lazy import playwright as playwright_package
 lazy from playwright.sync_api import sync_playwright
 
-from src.utils.project_paths import BUNDLE_ROOT, FRIDA_SCRIPT_PATH, IS_PACKAGED, USER_DATA_ROOT
-from src.utils.runtime_support import RuntimeSetupError
+from utils.project_paths import BUNDLE_ROOT, FRIDA_SCRIPT_PATH, IS_PACKAGED, USER_DATA_ROOT
+from utils.runtime_support import RuntimeSetupError
 
 logger = logging.getLogger(__name__)
 _DIAGNOSTIC_VERSION = 1

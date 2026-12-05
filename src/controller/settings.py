@@ -4,11 +4,11 @@ from threading import RLock
 from ankama_launcher_emulator.controller.bot_storage import BotStorageController
 from ankama_launcher_emulator.controller.proxy import ProxyController
 from ankama_launcher_emulator.controller.schedule_profile import ScheduleProfileController
-from ankama_launcher_emulator.utils.atomic_file import acquire_file_lock, atomic_write_text
+from utils.atomic_file import acquire_file_lock, atomic_write_text
 
 from src.core.config import BehaviorSettings, GlobalSettings
-from src.utils.project_paths import USER_DATA_ROOT
-from src.utils.runtime_support import RuntimeSetupError
+from utils.project_paths import USER_DATA_ROOT
+from utils.runtime_support import RuntimeSetupError
 from utils.singleton import Singleton
 
 SETTINGS_PATH = USER_DATA_ROOT / "resources" / "settings.json"

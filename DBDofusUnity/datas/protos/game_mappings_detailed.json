@@ -9504,12 +9504,12 @@
     "field_mapping_infos": {},
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.7848155110944238,
+    "similarity_score": 0.7760535446452005,
     "group_similarity_score": 0.8254086112170097,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.16273943603506802,
+    "match_margin": 0.1618994355446619,
     "runner_up_obf": "log",
     "is_low_confidence": false,
     "evidence_coverage": null,
@@ -10802,7 +10802,7 @@
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.16273943603506802,
+    "match_margin": 0.1618994355446619,
     "runner_up_obf": "lou",
     "is_low_confidence": false,
     "evidence_coverage": 0.0,
@@ -14374,12 +14374,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.0639597753689434,
+    "similarity_score": 1.0673525042444822,
     "group_similarity_score": 0.7818336162988115,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.5570695538138403,
+    "match_margin": 0.5604622826893791,
     "runner_up_obf": "krw",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -15681,7 +15681,7 @@
     "runner_up_obf": "kst",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
-    "is_runtime_observed": false
+    "is_runtime_observed": true
   },
   ".com.ankama.dofus.server.game.protocol.character.management.CharacterDeletionErrorEvent": {
     "full_obf_msg_namespace": "kst",
@@ -15840,7 +15840,7 @@
     "structure_similarity_score": 0.6666666666666666,
     "runtime_confidence": null,
     "match_margin": 0.5770918417324589,
-    "runner_up_obf": "ksp",
+    "runner_up_obf": "ksm",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
     "is_runtime_observed": false
@@ -15977,12 +15977,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.0937341151317035,
+    "similarity_score": 1.0968501667417654,
     "group_similarity_score": 0.8994104492002093,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.9120210057472133,
+    "match_margin": 0.8931820100532619,
     "runner_up_obf": "ksv",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -16053,7 +16053,7 @@
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.7851373355307053,
+    "match_margin": 0.741063556171019,
     "runner_up_obf": "ksi",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -16067,12 +16067,12 @@
     "field_mapping_infos": {},
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.080289692982619,
+    "similarity_score": 1.083367441395675,
     "group_similarity_score": 0.8994104492002093,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.4539956317125775,
+    "match_margin": 0.11920167709247687,
     "runner_up_obf": "ksk",
     "is_low_confidence": false,
     "evidence_coverage": null,
@@ -16112,7 +16112,7 @@
     },
     "field_mapping_infos": {
       "gase": {
-        "suggestion": 1.0
+        "suggestion": 1.0005
       }
     },
     "field_mapping_rejected_infos": {
@@ -16124,16 +16124,16 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.96152449681908,
+    "similarity_score": 0.91371199681908,
     "group_similarity_score": 0.8994104492002093,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.46077329395887867,
+    "match_margin": 0.41296079395887864,
     "runner_up_obf": "jcz",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
-    "is_runtime_observed": false
+    "is_runtime_observed": true
   },
   ".com.ankama.dofus.server.game.protocol.character.management.CharacterNameSuggestionRequest": {
     "full_obf_msg_namespace": "ktb",
@@ -17873,7 +17873,7 @@
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.6241992317865066,
+    "match_margin": 0.6258939581461667,
     "runner_up_obf": "izn",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -59673,12 +59673,12 @@
     "field_mapping_infos": {},
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9272656250000001,
+    "similarity_score": 0.9299074074074076,
     "group_similarity_score": 0.7142857142857143,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.15762276785714302,
+    "match_margin": 0.16026455026455055,
     "runner_up_obf": "kmy",
     "is_low_confidence": false,
     "evidence_coverage": 0.0,
@@ -62947,12 +62947,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.1101052083333331,
+    "similarity_score": 1.112545,
     "group_similarity_score": 0.9333333333333333,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.8112526538067439,
+    "match_margin": 0.8136924454734107,
     "runner_up_obf": "jfk",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -62985,12 +62985,12 @@
     "field_mapping_infos": {},
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.0995833333333334,
+    "similarity_score": 1.102,
     "group_similarity_score": 0.9333333333333333,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.4989636540930239,
+    "match_margin": 0.5013803207596906,
     "runner_up_obf": "jwu",
     "is_low_confidence": false,
     "evidence_coverage": null,
@@ -64044,12 +64044,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.5642606552991486,
+    "similarity_score": 0.5642644494638845,
     "group_similarity_score": 0.6990063805117556,
     "assembly_similarity_score": 0.0,
     "structure_similarity_score": 0.25,
     "runtime_confidence": null,
-    "match_margin": 0.2147574650432708,
+    "match_margin": 0.21476125920800676,
     "runner_up_obf": "kmi",
     "is_low_confidence": false,
     "evidence_coverage": 0.8,
@@ -75970,7 +75970,7 @@
     },
     "field_mapping_infos": {
       "fxcz": {
-        "total": 1.0
+        "total": 1.0005
       },
       "fxda": {
         "enemies": 1.0005
@@ -76003,11 +76003,11 @@
       "fxcz": {
         "enemies": {
           "reason": "not_selected",
-          "score": 0.92660804159062
+          "score": 0.92710804159062
         },
         "enemies_summon": {
           "reason": "not_selected",
-          "score": 0.8480172556827609
+          "score": 0.8485172556827608
         }
       }
     },
@@ -77379,12 +77379,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9718356515561585,
+    "similarity_score": 0.9745407053274225,
     "group_similarity_score": 0.5853416224025543,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.5666648403548813,
+    "match_margin": 0.5693698941261454,
     "runner_up_obf": "jwh",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -77689,7 +77689,7 @@
     },
     "field_mapping_infos": {
       "fxjk": {
-        "round_number": 1.0
+        "round_number": 1.0014999999999998
       }
     },
     "field_mapping_rejected_infos": {
@@ -77701,12 +77701,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.7037162300811495,
+    "similarity_score": 0.7377474800811494,
     "group_similarity_score": 0.5853416224025543,
     "assembly_similarity_score": 0.7333333333333334,
     "structure_similarity_score": 0.5,
-    "runtime_confidence": null,
-    "match_margin": 0.23367694333784167,
+    "runtime_confidence": 1.0,
+    "match_margin": 0.2677081933378416,
     "runner_up_obf": "jvm",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -79304,12 +79304,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.0701280400815216,
+    "similarity_score": 1.0731066855818412,
     "group_similarity_score": 0.9565217391304348,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.8538769507885229,
+    "match_margin": 0.8568555962888424,
     "runner_up_obf": "jxm",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -79532,12 +79532,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9413308597489953,
+    "similarity_score": 0.9457546808983451,
     "group_similarity_score": 0.9565217391304348,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.7668585875745771,
+    "match_margin": 0.7702997332789682,
     "runner_up_obf": "jxc",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -79616,12 +79616,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.1552159698996656,
+    "similarity_score": 1.1588996942934782,
     "group_similarity_score": 0.9565217391304348,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.9199472273595539,
+    "match_margin": 0.9236309517533665,
     "runner_up_obf": "jxf",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -80271,12 +80271,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.0310293737060041,
+    "similarity_score": 1.033899190110827,
     "group_similarity_score": 0.9565217391304348,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.8013324768524617,
+    "match_margin": 0.8042022932572845,
     "runner_up_obf": "jxc",
     "is_low_confidence": false,
     "evidence_coverage": 0.7142857142857143,
@@ -80377,12 +80377,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 1.0662416387959865,
+    "similarity_score": 1.0696416440217391,
     "group_similarity_score": 0.9565217391304348,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.744180304329227,
+    "match_margin": 0.7475803095549796,
     "runner_up_obf": "jwv",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -80398,7 +80398,7 @@
     },
     "field_mapping_infos": {
       "fwjd": {
-        "monster": 0.9234901060836502
+        "monster": 0.9659194101769986
       },
       "fwjc": {
         "companion": 0.8466697205711553
@@ -80436,7 +80436,7 @@
       "fwjc": {
         "monster": {
           "reason": "not_selected",
-          "score": 0.42599730503124056
+          "score": 0.45565273329016354
         },
         "character": {
           "reason": "not_selected",
@@ -80457,12 +80457,12 @@
     "field_mapping_unmapped_non_obf_fields": {
       "character": "score_below_threshold"
     },
-    "similarity_score": 0.7499581647766058,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.7512351921967166,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7833023569585568,
     "structure_similarity_score": 0.75,
     "runtime_confidence": null,
-    "match_margin": 0.4185947334936343,
+    "match_margin": 0.4198717609137451,
     "runner_up_obf": "kve",
     "is_low_confidence": false,
     "evidence_coverage": 0.75,
@@ -80569,8 +80569,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8460844601081604,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8473614875282711,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7735121040286033,
     "structure_similarity_score": 0.75,
     "runtime_confidence": null,
@@ -80656,8 +80656,8 @@
     },
     "field_mapping_unmapped_non_obf_fields": {},
     "similarity_score": 1.0,
-    "group_similarity_score": 0.7280616577991589,
-    "assembly_similarity_score": 0.8112371842059085,
+    "group_similarity_score": 0.7306157126393803,
+    "assembly_similarity_score": 0.9156785481279964,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
     "match_margin": 1.0,
@@ -80707,12 +80707,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9779654785107056,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9791195816553966,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.6139346496111262,
+    "match_margin": 0.6138117253357065,
     "runner_up_obf": "jql",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -80759,8 +80759,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
@@ -80801,8 +80801,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9140308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9153078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
@@ -80891,7 +80891,7 @@
         "spell_immunity": 0.7603125000000001
       },
       "fwvq": {
-        "spell_cool_down_variation": 0.7997163758851298
+        "spell_cool_down_variation": 0.9268445692883894
       },
       "fwvu": {
         "vanish": 1.0
@@ -80945,7 +80945,7 @@
         "unmark_cells": 1.0
       },
       "fwva": {
-        "trigger_glyph_trap": 0.9136424125539309
+        "trigger_glyph_trap": 1.0
       },
       "fwvs": {
         "activate_glyph_trap": 0.8922114463601531
@@ -81470,7 +81470,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.23457639317641343
+          "score": 0.24811039463866819
         },
         "vanish": {
           "reason": "not_selected",
@@ -81538,7 +81538,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.24811039463866819
+          "score": 0.24812305870757712
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -81620,7 +81620,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.7710489417781274
+          "score": 0.9162524891246191
         },
         "vanish": {
           "reason": "not_selected",
@@ -81766,7 +81766,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.46680685571407016
+          "score": 0.36844820276217277
         },
         "vanish": {
           "reason": "not_selected",
@@ -81838,7 +81838,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.3572975332056101
+          "score": 0.3824384706519619
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -81916,7 +81916,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.5514600133114552
+          "score": 0.5470922210335584
         },
         "vanish": {
           "reason": "not_selected",
@@ -81988,7 +81988,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.5369041332592637
+          "score": 0.5667315666170528
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -82070,7 +82070,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.7199677807486631
+          "score": 0.48059434568091525
         },
         "vanish": {
           "reason": "not_selected",
@@ -82142,7 +82142,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.4662350141729407
+          "score": 0.5107134967203388
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -82520,7 +82520,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.3394541832057555
+          "score": 0.30530618941695603
         },
         "vanish": {
           "reason": "not_selected",
@@ -82592,7 +82592,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.30386174497251156
+          "score": 0.3125061948423032
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -82670,7 +82670,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.5594175583281676
+          "score": 0.5943654937533227
         },
         "vanish": {
           "reason": "not_selected",
@@ -82738,7 +82738,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.5788893032771322
+          "score": 0.5958515782828283
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -82970,7 +82970,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.5237622640593937
+          "score": 0.606358476601186
         },
         "vanish": {
           "reason": "not_selected",
@@ -83038,7 +83038,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.6211312038739134
+          "score": 0.6212222962993987
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -83120,7 +83120,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.24590233689489505
+          "score": 0.21118093535984617
         },
         "vanish": {
           "reason": "not_selected",
@@ -83188,7 +83188,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.2074666496455605
+          "score": 0.21114412306211156
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -83266,7 +83266,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.4487343875973337
+          "score": 0.3987424898878497
         },
         "vanish": {
           "reason": "not_selected",
@@ -83338,7 +83338,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.39217683332219316
+          "score": 0.40399336896191573
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -83416,7 +83416,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.364941752586844
+          "score": 0.38949003189792664
         },
         "vanish": {
           "reason": "not_selected",
@@ -83488,7 +83488,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.3913560606060606
+          "score": 0.3912799736495388
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -83716,7 +83716,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.2780450304878048
+          "score": 0.26703199404761907
         },
         "vanish": {
           "reason": "not_selected",
@@ -83788,7 +83788,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.2709010416666666
+          "score": 0.270843005952381
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -83870,7 +83870,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.33270108250066566
+          "score": 0.36747126761252247
         },
         "vanish": {
           "reason": "not_selected",
@@ -83938,7 +83938,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.375490748132003
+          "score": 0.37552007544947635
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -84088,7 +84088,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.9245607522890374
+          "score": 0.9998763586956522
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -84170,7 +84170,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.4999641973031213
+          "score": 0.5990796523532722
         },
         "vanish": {
           "reason": "not_selected",
@@ -84238,7 +84238,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.6168069250805449
+          "score": 0.6169162359911273
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -84320,7 +84320,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.37224278070337513
+          "score": 0.3937433867342266
         },
         "vanish": {
           "reason": "not_selected",
@@ -84392,7 +84392,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.3952984106576716
+          "score": 0.3952292196601047
         },
         "carry_character": {
           "reason": "not_selected",
@@ -84470,7 +84470,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.3308505887516636
+          "score": 0.2693186926229938
         },
         "vanish": {
           "reason": "not_selected",
@@ -84542,7 +84542,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.2544870453383198
+          "score": 0.27548832867955264
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -84620,7 +84620,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.24794866497988793
+          "score": 0.23301853917926324
         },
         "kill": {
           "reason": "not_selected",
@@ -84688,7 +84688,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.22579631695704105
+          "score": 0.2329800451014291
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -84770,7 +84770,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.4286446988261351
+          "score": 0.4104575871791629
         },
         "vanish": {
           "reason": "not_selected",
@@ -84842,7 +84842,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.4012377290231345
+          "score": 0.4152335529502619
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -84920,7 +84920,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.2799561009485095
+          "score": 0.2840248015873016
         },
         "vanish": {
           "reason": "not_selected",
@@ -84988,7 +84988,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.30072032828282824
+          "score": 0.30062310606060605
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -85070,7 +85070,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.45545874168636347
+          "score": 0.45626669180492707
         },
         "vanish": {
           "reason": "not_selected",
@@ -85142,7 +85142,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.4538280193662546
+          "score": 0.4641033500540853
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -85220,7 +85220,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.280566466802168
+          "score": 0.2833522212921627
         },
         "vanish": {
           "reason": "not_selected",
@@ -85288,7 +85288,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.3000477479876894
+          "score": 0.2999588808001894
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -85370,7 +85370,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.2803243286243844
+          "score": 0.2540535586464761
         },
         "vanish": {
           "reason": "not_selected",
@@ -85438,7 +85438,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.24033709533380154
+          "score": 0.25819569313981394
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -85516,7 +85516,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.29256332655826556
+          "score": 0.29527579365079365
         },
         "vanish": {
           "reason": "not_selected",
@@ -85588,7 +85588,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.30640614478114475
+          "score": 0.30634132996632996
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -85670,7 +85670,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.6833465845289133
+          "score": 0.6688671252013935
         },
         "vanish": {
           "reason": "not_selected",
@@ -85738,7 +85738,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.6617242680585362
+          "score": 0.6782475664214113
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -85820,7 +85820,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.2983735933265583
+          "score": 0.2921858009018335
         },
         "vanish": {
           "reason": "not_selected",
@@ -85888,7 +85888,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.3009668568024546
+          "score": 0.3009009784240762
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -85966,7 +85966,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.3298861995970717
+          "score": 0.2904760692386469
         },
         "vanish": {
           "reason": "not_selected",
@@ -86038,7 +86038,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.27672110415929047
+          "score": 0.2921285840122985
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -86120,7 +86120,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.2780450304878048
+          "score": 0.26703199404761907
         },
         "vanish": {
           "reason": "not_selected",
@@ -86192,7 +86192,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.2709010416666666
+          "score": 0.270843005952381
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -86266,7 +86266,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.5721247843883064
+          "score": 0.5891859291179222
         },
         "vanish": {
           "reason": "not_selected",
@@ -86338,7 +86338,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.5777153408826281
+          "score": 0.5891454006143593
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -86420,7 +86420,7 @@
         },
         "spell_cool_down_variation": {
           "reason": "not_selected",
-          "score": 0.5202061384663577
+          "score": 0.5188693907076719
         },
         "vanish": {
           "reason": "not_selected",
@@ -86488,7 +86488,7 @@
         },
         "trigger_glyph_trap": {
           "reason": "not_selected",
-          "score": 0.5015360573743386
+          "score": 0.5354859243476431
         },
         "activate_glyph_trap": {
           "reason": "not_selected",
@@ -86675,12 +86675,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8772673228120114,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8783527961191055,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.9886444970315938,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.7924194818581548,
+    "match_margin": 0.793504955165249,
     "runner_up_obf": "jnj",
     "is_low_confidence": false,
     "evidence_coverage": 0.9487179487179487,
@@ -86727,12 +86727,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.881116556868928,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8823935842890388,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7346743295019157,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.29286418779077716,
+    "match_margin": 0.2928641877907773,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -86769,8 +86769,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
@@ -86803,12 +86803,12 @@
     "field_mapping_unmapped_non_obf_fields": {
       "look": "no_obf_candidate"
     },
-    "similarity_score": 0.8015308288995794,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8028078563196902,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7333333333333334,
     "structure_similarity_score": 0.5,
     "runtime_confidence": null,
-    "match_margin": 0.43749999999999994,
+    "match_margin": 0.43750000000000006,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -86845,12 +86845,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8277074545646426,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8287929278717366,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7333333333333334,
     "structure_similarity_score": 0.5,
     "runtime_confidence": null,
-    "match_margin": 0.4636766256650631,
+    "match_margin": 0.4634850715520465,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -86907,12 +86907,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8977637056119082,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8990407330320188,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7643835616438356,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.3167672257325188,
+    "match_margin": 0.3167672257325187,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -86959,12 +86959,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.4329789133738602,
+    "match_margin": 0.4329789133738601,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -87025,8 +87025,8 @@
     "field_mapping_unmapped_non_obf_fields": {
       "target_id": "score_below_threshold"
     },
-    "similarity_score": 0.8556974955662461,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8569745229863568,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.8222222222222223,
     "structure_similarity_score": 0.6666666666666666,
     "runtime_confidence": null,
@@ -87157,12 +87157,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9844262045646426,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9855116778717365,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.36942697406121927,
+    "match_margin": 0.3692354199482025,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -87199,12 +87199,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.5083462783171522,
+    "match_margin": 0.508346278317152,
     "runner_up_obf": "jsq.jsp.jso",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -87251,12 +87251,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8819753341934823,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8832523616135931,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7374224169404893,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.29370064368675997,
+    "match_margin": 0.2937006436867601,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -87283,12 +87283,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8184767051882392,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8197537326083498,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.4824742268041237,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.21515826353092782,
+    "match_margin": 0.2151582635309277,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -87335,12 +87335,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.35886220079787234,
+    "match_margin": 0.35886220079787223,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -87490,11 +87490,11 @@
     },
     "field_mapping_unmapped_non_obf_fields": {},
     "similarity_score": 1.0,
-    "group_similarity_score": 0.7280616577991589,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.4513959167327737,
+    "match_margin": 0.450118889312663,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 0.8333333333333334,
@@ -87514,12 +87514,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.6000000000000001,
+    "match_margin": 0.5999999999999999,
     "runner_up_obf": "jsz",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -87556,12 +87556,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.38588727678571433,
+    "match_margin": 0.3858872767857142,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -87608,12 +87608,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.38588727678571433,
+    "match_margin": 0.3858872767857142,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -87660,12 +87660,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.4007357442094216,
+    "match_margin": 0.4007357442094214,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -87685,12 +87685,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.6000000000000001,
+    "match_margin": 0.5999999999999999,
     "runner_up_obf": "idj.idi.idg",
     "is_low_confidence": false,
     "evidence_coverage": 0.0,
@@ -87723,8 +87723,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8387666598313758,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8400436872514865,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.49894332372718536,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
@@ -87757,12 +87757,12 @@
     "field_mapping_unmapped_non_obf_fields": {
       "effect": "score_below_threshold"
     },
-    "similarity_score": 0.7081974955662461,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.7094745229863567,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.4844444444444444,
     "structure_similarity_score": 0.5,
     "runtime_confidence": null,
-    "match_margin": 0.3441666666666667,
+    "match_margin": 0.34416666666666657,
     "runner_up_obf": "jsz",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -87822,11 +87822,11 @@
     },
     "field_mapping_unmapped_non_obf_fields": {},
     "similarity_score": 1.0,
-    "group_similarity_score": 0.7280616577991589,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.3975847148870305,
+    "match_margin": 0.3963076874669198,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -87843,20 +87843,20 @@
     },
     "field_mapping_infos": {
       "fwlp": {
-        "value": 0.3091923076923077
+        "value": 1.0014999999999998
       },
       "fwlq": {
         "spell_id": 0.325
       },
       "fwlr": {
-        "target_id": 0.8933571428571428
+        "target_id": 1.0005
       }
     },
     "field_mapping_rejected_infos": {
       "fwlo": {
         "target_id": {
           "reason": "not_selected",
-          "score": 0.4405
+          "score": 0.39335714285714285
         },
         "spell_id": {
           "reason": "validation_failure",
@@ -87870,7 +87870,7 @@
       "fwlp": {
         "target_id": {
           "reason": "not_selected",
-          "score": 0.3205
+          "score": 0.2862142857142857
         },
         "spell_id": {
           "reason": "validation_failure",
@@ -87899,12 +87899,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8445600700331508,
-    "group_similarity_score": 0.7280616577991589,
-    "assembly_similarity_score": 0.5304706247856523,
+    "similarity_score": 0.9534071072560197,
+    "group_similarity_score": 0.7306157126393803,
+    "assembly_similarity_score": 0.8285000891742463,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.019904241133571254,
+    "match_margin": 0.35348266252690486,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 0.75,
@@ -87941,8 +87941,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.7796558288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.7809328563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7333333333333334,
     "structure_similarity_score": 0.5,
     "runtime_confidence": null,
@@ -88037,12 +88037,12 @@
     "field_mapping_unmapped_non_obf_fields": {
       "effect_remove": "score_below_threshold"
     },
-    "similarity_score": 0.8344105998919459,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8356876273120565,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7363104325699745,
     "structure_similarity_score": 0.75,
     "runtime_confidence": null,
-    "match_margin": 0.47037977099236644,
+    "match_margin": 0.47037977099236633,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 0.8,
@@ -88091,12 +88091,12 @@
     "field_mapping_unmapped_non_obf_fields": {
       "trigger": "score_below_threshold"
     },
-    "similarity_score": 0.7277074545646426,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.7287929278717367,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.7333333333333334,
     "structure_similarity_score": 0.5,
     "runtime_confidence": null,
-    "match_margin": 0.22897917238788495,
+    "match_margin": 0.22878761827486827,
     "runner_up_obf": "jqg.jqf.jqd",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -88133,12 +88133,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.6000000000000001,
+    "match_margin": 0.5999999999999999,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -88175,12 +88175,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9050682928765247,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9063453202966353,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.8427665706051872,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.5410374639769453,
+    "match_margin": 0.5410374639769451,
     "runner_up_obf": "jsq.jsp.jso",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -88200,12 +88200,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.4257884615384616,
+    "match_margin": 0.4257884615384614,
     "runner_up_obf": "jpx.jpw.jpv",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -88237,7 +88237,7 @@
     },
     "field_mapping_unmapped_non_obf_fields": {},
     "similarity_score": 1.0,
-    "group_similarity_score": 0.7280616577991589,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
@@ -88403,7 +88403,7 @@
     },
     "field_mapping_unmapped_non_obf_fields": {},
     "similarity_score": 1.0,
-    "group_similarity_score": 0.7280616577991589,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.9111111111111111,
     "structure_similarity_score": 0.8333333333333334,
     "runtime_confidence": null,
@@ -88427,12 +88427,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.6000000000000001,
+    "match_margin": 0.5999999999999999,
     "runner_up_obf": "idj.idi.idg",
     "is_low_confidence": false,
     "evidence_coverage": 0.0,
@@ -88799,12 +88799,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.980685672972905,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9817711462799991,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.9014530293283777,
     "structure_similarity_score": 0.9,
     "runtime_confidence": 1.0,
-    "match_margin": 0.6166548440733255,
+    "match_margin": 0.6164632899603089,
     "runner_up_obf": "jsq.jsp.jrc.jrb.jqx",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -88864,11 +88864,11 @@
     },
     "field_mapping_unmapped_non_obf_fields": {},
     "similarity_score": 1.0,
-    "group_similarity_score": 0.7280616577991589,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.44122836549906785,
+    "match_margin": 0.4401428921919738,
     "runner_up_obf": "jsq.jsp.jrw.jrv.jrr",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -88906,11 +88906,11 @@
     },
     "field_mapping_unmapped_non_obf_fields": {},
     "similarity_score": 1.0,
-    "group_similarity_score": 0.7280616577991589,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.4849135535408968,
+    "match_margin": 0.483636526120786,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -88957,8 +88957,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
@@ -88979,20 +88979,20 @@
     },
     "field_mapping_infos": {
       "fwog": {
-        "triggering_character_id": 0.0034695619896065173
+        "triggering_character_id": 1.0005
       },
       "fwoh": {
         "mark_impact_cell": 1.0005
       },
       "fwoi": {
-        "mark_id": 0.5719285714285713
+        "mark_id": 1.0005
       }
     },
     "field_mapping_rejected_infos": {
       "fwog": {
         "mark_id": {
           "reason": "not_selected",
-          "score": 0.5005
+          "score": 0.2862142857142857
         },
         "mark_impact_cell": {
           "reason": "not_selected",
@@ -89002,11 +89002,11 @@
       "fwoh": {
         "mark_id": {
           "reason": "not_selected",
-          "score": 0.7277727272727272
+          "score": 0.7862142857142856
         },
         "triggering_character_id": {
           "reason": "not_selected",
-          "score": 0.0025415738678544924
+          "score": 0.36413636363636365
         }
       },
       "fwoi": {
@@ -89016,17 +89016,17 @@
         },
         "triggering_character_id": {
           "reason": "not_selected",
-          "score": 0.0030983667409057074
+          "score": 0.2862142857142857
         }
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8976019154795262,
-    "group_similarity_score": 0.7280616577991589,
-    "assembly_similarity_score": 0.8228562308798582,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
+    "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.31000013779204083,
+    "match_margin": 0.3422148338679416,
     "runner_up_obf": "jsq.jsp.jrj",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -89046,8 +89046,8 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
@@ -89071,12 +89071,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.39579790609137055,
+    "match_margin": 0.39579790609137044,
     "runner_up_obf": "jsq.jsp.jsm",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -89109,8 +89109,8 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8844262045646426,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8855116778717366,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
@@ -89161,12 +89161,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8844262045646426,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8855116778717366,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.3499588242230245,
+    "match_margin": 0.3497672701100072,
     "runner_up_obf": "jsx",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -89225,12 +89225,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9115860464919516,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9124164335718785,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.5475552175923721,
+    "match_margin": 0.5471085772521884,
     "runner_up_obf": "jql",
     "is_low_confidence": false,
     "evidence_coverage": 0.3333333333333333,
@@ -89259,12 +89259,12 @@
     "field_mapping_unmapped_non_obf_fields": {
       "actions": "score_below_threshold"
     },
-    "similarity_score": 0.7663181629125261,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.7672950888889108,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 0.49275362318840576,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.40228733401294664,
+    "match_margin": 0.4019872325692207,
     "runner_up_obf": "jsz",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -89322,12 +89322,12 @@
     },
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8640308288995795,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.8653078563196901,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.43519944488858053,
+    "match_margin": 0.43502704618686594,
     "runner_up_obf": "jpx",
     "is_low_confidence": false,
     "evidence_coverage": 1.0,
@@ -89400,12 +89400,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9426874110447547,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9435165569527216,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.5087496907047355,
+    "match_margin": 0.5095788366127025,
     "runner_up_obf": "jql",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -89442,12 +89442,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9440985464919516,
-    "group_similarity_score": 0.7280616577991589,
+    "similarity_score": 0.9449289335718785,
+    "group_similarity_score": 0.7306157126393803,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": 1.0,
-    "match_margin": 0.41253174532695946,
+    "match_margin": 0.41336213240688635,
     "runner_up_obf": "hok",
     "is_low_confidence": false,
     "evidence_coverage": 0.5,
@@ -93515,12 +93515,12 @@
     "field_mapping_infos": {},
     "field_mapping_rejected_infos": {},
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.8435653351321084,
+    "similarity_score": 0.7344927886814052,
     "group_similarity_score": 0.7492178901436183,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.31901596344481487,
+    "match_margin": 0.20994341699411168,
     "runner_up_obf": "jnr",
     "is_low_confidence": false,
     "evidence_coverage": null,
@@ -104631,12 +104631,12 @@
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.5692706963863353,
+    "similarity_score": 0.5696875,
     "group_similarity_score": 0.875,
     "assembly_similarity_score": 0.0,
     "structure_similarity_score": 0.0,
     "runtime_confidence": null,
-    "match_margin": 0.17201148675639355,
+    "match_margin": 0.17242829037005825,
     "runner_up_obf": "icl",
     "is_low_confidence": false,
     "evidence_coverage": 0.0,
@@ -134679,7 +134679,7 @@
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.34297872974156873,
+    "match_margin": 0.3494082648999679,
     "runner_up_obf": "icy",
     "is_low_confidence": false,
     "evidence_coverage": 0.0,
@@ -135036,7 +135036,7 @@
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.34297872974156873,
+    "match_margin": 0.3494082648999679,
     "runner_up_obf": "icy",
     "is_low_confidence": false,
     "evidence_coverage": 0.0,
@@ -139731,7 +139731,7 @@
     },
     "field_mapping_infos": {
       "foea": {
-        "cinematic_id": 1.0
+        "cinematic_id": 1.0005
       }
     },
     "field_mapping_rejected_infos": {
@@ -139754,11 +139754,11 @@
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.41829842931937167,
+    "match_margin": 0.4180235602094242,
     "runner_up_obf": "kii",
     "is_low_confidence": false,
     "evidence_coverage": 0.3333333333333333,
-    "is_runtime_observed": false
+    "is_runtime_observed": true
   },
   ".com.ankama.dofus.server.game.protocol.server.ServerExperienceModifierEvent": {
     "full_obf_msg_namespace": "imx",
@@ -140162,7 +140162,7 @@
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
     "runtime_confidence": null,
-    "match_margin": 0.6157158718651664,
+    "match_margin": 0.6176503956746902,
     "runner_up_obf": "hlt",
     "is_low_confidence": false,
     "evidence_coverage": 0.6666666666666666,
@@ -140617,10 +140617,10 @@
     },
     "field_mapping_infos": {
       "foac": {
-        "entity_id": 1.0
+        "entity_id": 1.0005
       },
       "foad": {
-        "smiley_id": 1.0
+        "smiley_id": 1.0014999999999998
       },
       "foae": {
         "cell_id": 1.0
@@ -140651,15 +140651,15 @@
       "foad": {
         "entity_id": {
           "reason": "not_selected",
-          "score": 0.35688687445163303
+          "score": 0.35738687445163303
         },
         "account_id": {
           "reason": "not_selected",
-          "score": 0.01477272727272727
+          "score": 0.015272727272727271
         },
         "cell_id": {
           "reason": "not_selected",
-          "score": 0.13265306122448978
+          "score": 0.13315306122448978
         }
       },
       "foae": {
@@ -140692,30 +140692,30 @@
       },
       "foac": {
         "smiley_id": {
-          "reason": "not_selected",
-          "score": 0.35688687445163303
+          "reason": "validation_failure",
+          "value": -2
         },
         "account_id": {
           "reason": "not_selected",
-          "score": 0.06704545454545455
+          "score": 0.06754545454545455
         },
         "cell_id": {
           "reason": "not_selected",
-          "score": 0.1038135593220339
+          "score": 0.1043135593220339
         }
       }
     },
     "field_mapping_unmapped_non_obf_fields": {},
-    "similarity_score": 0.9604027896675451,
+    "similarity_score": 0.9444652896675452,
     "group_similarity_score": 0.9090909090909091,
     "assembly_similarity_score": 1.0,
     "structure_similarity_score": 1.0,
-    "runtime_confidence": null,
-    "match_margin": 0.5991224062654334,
+    "runtime_confidence": 1.0,
+    "match_margin": 0.5831849062654335,
     "runner_up_obf": "hlu",
     "is_low_confidence": false,
     "evidence_coverage": 0.8,
-    "is_runtime_observed": false
+    "is_runtime_observed": true
   },
   ".com.ankama.dofus.server.game.protocol.social.SmileyRequest": {
     "full_obf_msg_namespace": "hlo",

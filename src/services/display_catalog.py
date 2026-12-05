@@ -3,7 +3,7 @@ from functools import cache
 import msgspec
 
 from DBDofusUnity.dofus_unity_reader.models.datas.recipe_root import RecipeItem
-from src.utils.project_paths import BUNDLE_ROOT
+from utils.project_paths import BUNDLE_ROOT
 
 DISPLAY_CATALOG_PATH = BUNDLE_ROOT / "DBDofusUnity/datas/bundles/display_catalog.json"
 

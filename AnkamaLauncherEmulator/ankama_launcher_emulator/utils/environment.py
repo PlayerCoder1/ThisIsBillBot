@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from pydantic import ValidationError
-from src.utils.runtime_support import RuntimeSetupError
+from utils.runtime_support import RuntimeSetupError
 
 from ankama_launcher_emulator.interfaces.ankama_release import (
     ReleaseJson,

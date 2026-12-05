@@ -14,7 +14,7 @@ lazy from ankama_launcher_emulator.interfaces.local_storage import BotRecord
 
 from src.services.display_catalog import load_display_catalog
 from src.services.github_auth import require_github_sign_in
-from src.utils.project_paths import IS_PACKAGED
+from utils.project_paths import IS_PACKAGED
 lazy from src.controller.bot_config import BotConfig, BotConfigService
 lazy from src.controller.player_info_storage import PlayerInfoSnapshot, PlayerInfoStorage
 lazy from src.core.bot.bot_manager import BotManager

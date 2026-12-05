@@ -12,7 +12,7 @@ from ankama_launcher_emulator.consts import (
     SMAILPRO_OUTLOOK_DISABLED_UNTIL_PATH,
 )
 from ankama_launcher_emulator.exceptions import HaapiHttpError
-from ankama_launcher_emulator.utils.atomic_file import (
+from utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )

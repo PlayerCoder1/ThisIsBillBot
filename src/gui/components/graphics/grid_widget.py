@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QApplication, QWidget
 from src.core.engine.interactives.collectable import Collectable
 from src.core.signals.grid_signals import GridSignals
 from src.core.signals.world_signals import MapSignals
-from src.gui.utils.profiling import profiled_slot
+from src.gui.profiling import profiled_slot
 
 CELL_BORDER_COLOR = QColor("#A9A9A9")
 CIRCLE_CELL_SIZE = 15

@@ -17,7 +17,7 @@ from ankama_launcher_emulator.interfaces.mail_account import (
 from ankama_launcher_emulator.quarantine_signals import (
     quarantine_signals,
 )
-from ankama_launcher_emulator.utils.atomic_file import (
+from utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )

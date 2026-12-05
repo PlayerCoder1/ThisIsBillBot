@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 IS_PACKAGED = getattr(sys, "frozen", False)
-PROJECT_ROOT = Path(sys.executable).resolve().parent if IS_PACKAGED else Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(sys.executable).resolve().parent if IS_PACKAGED else Path(__file__).resolve().parents[1]
 BUNDLE_ROOT = Path(getattr(sys, "_MEIPASS", PROJECT_ROOT))
 FRIDA_SCRIPT_PATH = BUNDLE_ROOT / "AnkamaLauncherEmulator/ankama_launcher_emulator/server/dofus3/script.js"
 USER_DATA_ROOT = Path.home() / "AppData" / "Local" / "AstraBot" if IS_PACKAGED else PROJECT_ROOT

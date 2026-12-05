@@ -11,7 +11,7 @@ from PyQt6.QtCore import QObject, QThread, QTimer, pyqtSignal, pyqtSlot
 from src.consts import MIN_DATE
 from src.services.background import has_pending_tasks
 from src.services.startup import PreparedAccounts, prepare_startup
-from src.utils.runtime_support import RuntimeSetupError, error_message
+from utils.runtime_support import RuntimeSetupError, error_message
 lazy from src.core.bot.bot_manager import BotManager
 lazy from src.core.bot.lifecycle.scheduler import run_continuously
 lazy from src.gui.main_window import MainWindow

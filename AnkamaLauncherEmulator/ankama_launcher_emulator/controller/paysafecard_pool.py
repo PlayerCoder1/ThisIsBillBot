@@ -5,7 +5,7 @@ from threading import Lock
 from utils.singleton import Singleton
 
 from ankama_launcher_emulator.consts import PAYSAFECARDS_PATH
-from ankama_launcher_emulator.utils.atomic_file import (
+from utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )

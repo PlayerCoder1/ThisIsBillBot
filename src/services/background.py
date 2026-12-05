@@ -5,7 +5,7 @@ from typing import TypeVar
 from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot
 
 from src.services.user_activity import UserActivityService
-from src.utils.runtime_support import RuntimeSetupError, error_message
+from utils.runtime_support import RuntimeSetupError, error_message
 
 logger = logging.getLogger()
 

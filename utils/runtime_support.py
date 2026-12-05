@@ -5,7 +5,7 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from src.utils.project_paths import IS_PACKAGED, USER_DATA_ROOT
+from utils.project_paths import IS_PACKAGED, USER_DATA_ROOT
 
 
 class RuntimeSetupError(RuntimeError):

@@ -7,7 +7,7 @@ from threading import Lock
 import msgspec
 
 from src.services.icon_worker import IconRequest, IconResponse
-from src.utils.project_paths import BUNDLE_ROOT, IS_PACKAGED
+from utils.project_paths import BUNDLE_ROOT, IS_PACKAGED
 
 
 class IconProcess:

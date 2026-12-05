@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import (
 from qfluentwidgets import LineEdit
 
 from src.gui.components.table.column_info import ColumnInfo
-from src.gui.utils.profiling import profiled_slot
+from src.gui.profiling import profiled_slot
 
 
 class HeaderFilterSignals(QObject):

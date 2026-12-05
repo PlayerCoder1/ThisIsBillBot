@@ -5,7 +5,7 @@ from utils.singleton import Singleton
 
 from ankama_launcher_emulator.consts import SCHEDULE_PROFILES_PATH
 from ankama_launcher_emulator.controller.proxy import ProxyController
-from ankama_launcher_emulator.utils.atomic_file import acquire_file_lock, atomic_write_text
+from utils.atomic_file import acquire_file_lock, atomic_write_text
 from ankama_launcher_emulator.interfaces.schedule_profile import (
     ScheduleProfile,
     ScheduleProfiles,

@@ -5,7 +5,7 @@ from utils.singleton import Singleton
 from filelock import FileLock
 from pydantic import BaseModel, Field
 
-from ankama_launcher_emulator.utils.atomic_file import acquire_file_lock
+from utils.atomic_file import acquire_file_lock
 from src.consts import RESOURCE_FOLDER
 
 

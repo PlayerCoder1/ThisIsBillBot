@@ -8,7 +8,7 @@ from ankama_launcher_emulator.consts import LAUNCHER_PORT
 from ankama_launcher_emulator.interfaces.game import GameNameEnum
 from ankama_launcher_emulator.utils.environment import resolve_dofus_path, ZAAP_PATH
 from src.services.install_validation import check_resource
-from src.utils.project_paths import FRIDA_SCRIPT_PATH
+from utils.project_paths import FRIDA_SCRIPT_PATH
 
 logger = logging.getLogger()
 

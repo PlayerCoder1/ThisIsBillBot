@@ -6,7 +6,7 @@ import pytest
 import requests
 
 from src.services import game_version
-from src.utils.runtime_support import RuntimeSetupError
+from utils.runtime_support import RuntimeSetupError
 
 VERSION = "6.0_3.6.10.11"
 NEW_VERSION = "6.0_3.6.11.15"

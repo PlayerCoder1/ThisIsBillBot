@@ -138,7 +138,7 @@ from src.core.signals.world_signals import WorldSignals
 from src.core.states.state_factory import StateFactory
 from src.services.debug_recorder import create_bot_session_debug_recorder
 from src.services.logging_utils.loggers import BotLogger
-from src.utils.project_paths import IS_PACKAGED
+from utils.project_paths import IS_PACKAGED
 
 
 class BotFactory:

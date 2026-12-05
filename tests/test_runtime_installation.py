@@ -11,10 +11,10 @@ from ankama_launcher_emulator.server.dofus3 import launch
 from ankama_launcher_emulator.utils import environment
 
 from src.core.bot.lifecycle.account_scheduler import AccountScheduler
-from src.gui.utils.profiling import _profiling_enabled
+from src.gui.profiling import _profiling_enabled
 from src.services import install_validation
 from src.services.background import Worker
-from src.utils import project_paths, runtime_support
+from utils import project_paths, runtime_support
 
 
 @pytest.mark.parametrize("platform", ["linux"])
