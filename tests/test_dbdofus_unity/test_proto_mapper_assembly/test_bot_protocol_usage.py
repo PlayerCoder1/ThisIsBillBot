@@ -245,3 +245,6 @@ def test_current_bot_contract_includes_nested_usage() -> None:
     assert "monster_gid" in requirements[prefix + "game.action.EntitySpawnInformation.Monster"]
     assert prefix + "common.CharacterInformation" not in requirements
     assert "search_by_character_name" not in requirements.get(prefix + "common.PlayerSearch", [])
+    assert {"fight_id", "attacker_id", "defender_id", "fight_type"} <= set(
+        requirements[prefix + "fight.preparation.FightStartingEvent"]
+    )

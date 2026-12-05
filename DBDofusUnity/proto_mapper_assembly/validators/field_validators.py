@@ -77,6 +77,7 @@ from DBDofusUnity.datas.protos.non_obf.game.common_pb2 import (
     EntityDisposition,
     FighterMonsterLightInformation,
     FightInvisibilityState,
+    FightType,
     FightRemovableEffect,
     FightStartingPositions,
     FightTemporaryBoostEffect,
@@ -155,8 +156,10 @@ from DBDofusUnity.datas.protos.non_obf.game.fight_pb2 import (
     FightTurnEvent,
 )
 from DBDofusUnity.datas.protos.non_obf.game.fight_preparation_pb2 import (
+    FightJoinRequest,
     FightPlacementPositionRequest,
     FightPlacementPossiblePositionsEvent,
+    FightStartingEvent,
 )
 from DBDofusUnity.datas.protos.non_obf.game.game_action_pb2 import (
     EntitySpawnInformation,
@@ -797,6 +800,11 @@ def is_valid_fight_id(value: int) -> bool:
 
 
 @strict_validate_call
+def is_valid_fight_type(value: int) -> bool:
+    return value in FightType.values()
+
+
+@strict_validate_call
 def is_valid_invisibility_state(value: int) -> bool:
     return value in FightInvisibilityState.values()
 
@@ -1233,8 +1241,15 @@ VALIDATORS_ON_FIELD: dict[type[Message], dict[str, ValidatorFn[Any]]] = {
     },
     FightSynchronizeEvent: {"fighters": is_not_empty_list},
     # fight_preparation_pb2
+    FightJoinRequest: {"fight_id": is_valid_fight_id, "fighter_id": is_valid_actor_id},
     FightPlacementPositionRequest: {"cell_id": is_valid_cell_id},
     FightPlacementPossiblePositionsEvent: {"starting_positions": is_non_empty_dict},
+    FightStartingEvent: {
+        "fight_id": is_valid_fight_id,
+        "attacker_id": is_valid_actor_id,
+        "defender_id": is_valid_actor_id,
+        "fight_type": is_valid_fight_type,
+    },
     # game_action_pb2
     SequenceEndEvent: {"action_id": is_valid_action_id},
     SequenceStartEvent: {"author_id": is_valid_actor_id},

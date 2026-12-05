@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 from random import uniform
 
@@ -13,6 +15,7 @@ class BehaviorSettings(BaseModel):
     model_config = ConfigDict(frozen=True, strict=True, extra="forbid")
 
     do_fighter: bool = True
+    multiplayer_fight: bool = False
     do_sale_hotel: bool = True
     do_craft: bool = False
     do_use_guild_chest: bool = False
@@ -21,7 +24,6 @@ class BehaviorSettings(BaseModel):
     enable_auto_equipment_market_purchases: bool = False
     enable_auto_ogrine_subscriptions: bool = False
     enable_auto_paysafecard_subscriptions: bool = False
-
 
 class GlobalSettings(BaseModel):
     model_config = ConfigDict(frozen=True, strict=True, extra="forbid")

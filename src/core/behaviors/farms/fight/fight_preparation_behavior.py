@@ -1,4 +1,5 @@
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
 
@@ -6,6 +7,7 @@ from DBDofusUnity.datas.protos.non_obf.game.context_pb2 import EntitiesDispositi
 from DBDofusUnity.datas.protos.non_obf.game.fight_preparation_pb2 import (
     FightPlacementPositionRequest,
     FightReadyRequest,
+    FightStartEvent,
 )
 from DBDofusUnity.dofus_unity_reader.grid.map_point import MapPoint
 
@@ -26,13 +28,17 @@ class FightPreparationBehavior(Behavior):
     _has_done_non_optimal_move: bool = field(init=False, default=False)
     _should_do_non_optimal_move: bool = field(init=False, default=False)
     _has_returned_to_optimal: bool = field(init=False, default=False)
+    _ready_when: Callable[[], bool] | None = field(init=False, default=None)
 
-    def run(self) -> None:
+    def run(self, ready_when: Callable[[], bool] | None = None) -> None:
+        self._ready_when = ready_when
         self._has_repositioned = False
         self._has_done_non_optimal_move = False
         self._has_returned_to_optimal = False
         self._should_do_non_optimal_move = random.random() < PLACEMENT_NON_OPTIMAL_MOVE_PROBABILITY
         self.event_manager.on(FightReadyRequest, lambda _: self.finish(), originator=self, once=True)
+        if ready_when is not None:
+            self.event_manager.on(FightStartEvent, lambda _: self.finish(), originator=self, once=True)
         self.position_player()
 
     def position_player(self) -> None:
@@ -107,8 +113,12 @@ class FightPreparationBehavior(Behavior):
                 self.position_player,
             )
 
-        request = FightReadyRequest(is_ready=True)
-        self.send_message_delayed(request, HumanTimingsService().get_timing_before_preparation_ready())
+        self.run_timer(HumanTimingsService().get_timing_before_preparation_ready(), self.send_ready)
+
+    def send_ready(self) -> None:
+        if self._ready_when is not None and not self._ready_when():
+            return self.run_timer(0.5, self.send_ready)
+        self.event_manager.send(FightReadyRequest(is_ready=True))
 
     def get_near_placement_cell_id(self) -> int:
         min_dist_possible_cell_id: tuple[int, float] | None = None

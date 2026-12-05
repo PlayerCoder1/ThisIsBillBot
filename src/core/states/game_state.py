@@ -39,12 +39,25 @@ class GameState:
     server: ServerState
     dialog: DialogState
     settings: BehaviorSettings = field(default_factory=BehaviorSettings)
+    expected_party_fighter_ids: frozenset[int] | None = field(init=False, default=None)
+
+    def missing_party_fighter_ids(self) -> frozenset[int]:
+        expected = self.expected_party_fighter_ids
+        if expected is None:
+            return frozenset()
+        actors = self.entity.actor_fight_by_id
+        character_id = self.player.character_id
+        return frozenset(fighter_id for fighter_id in expected if fighter_id != character_id and fighter_id not in actors)
+
+    def everyone_has_joined(self) -> bool:
+        return not self.missing_party_fighter_ids()
 
     def apply_settings(self, settings: BehaviorSettings) -> None:
         self.settings = settings
         self.guild_chest.settings = settings
 
     def clear_connection_scoped_state(self) -> None:
+        self.expected_party_fighter_ids = None
         self.map.clear_state()
         self.fight.clear_state()
         self.entity.clear_state()

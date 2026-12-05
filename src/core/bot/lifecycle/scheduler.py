@@ -80,9 +80,9 @@ class BotScheduler(ContextualLogger):
 
             self._schedule_profile_jobs(config.schedule_profile)
 
-            now = datetime.now()
-            if self.is_in_randomized_playtime(now):
-                self._start_current_session(now)
+            session_window = self._get_current_session_window(datetime.now())
+            if session_window is not None:
+                self.on_session_started(session_window.start, session_window.end)
                 UserActivityService().record(
                     "info", "Automatic startup within the current scheduled time slot.", login=self.account.apikey.login
                 )
@@ -184,22 +184,7 @@ class BotScheduler(ContextualLogger):
     def is_in_randomized_playtime(self, now: datetime) -> bool | None:
         if not self._randomized_slots_by_day:
             return None
-
-        current_minutes = now.hour * 60 + now.minute
-        current_day = now.weekday()
-        for slot in self._randomized_slots_by_day.get(current_day, []):
-            start, end = _slot_minutes(slot)
-            if start <= end and start <= current_minutes <= end:
-                return True
-            if start > end and current_minutes >= start:
-                return True
-
-        previous_day = (current_day - 1) % 7
-        for slot in self._randomized_slots_by_day.get(previous_day, []):
-            start, end = _slot_minutes(slot)
-            if start > end and current_minutes <= end:
-                return True
-        return False
+        return self._get_current_session_window(now) is not None
 
     def _get_current_session_window(self, now: datetime) -> ScheduledSessionWindow | None:
         current_day = now.weekday()
@@ -211,16 +196,11 @@ class BotScheduler(ContextualLogger):
                 end_time = datetime.strptime(slot.end, "%H:%M").time()
                 starts_at = datetime.combine(slot_date, start_time)
                 ends_at = datetime.combine(slot_date, end_time)
-                if ends_at <= starts_at:
+                if ends_at < starts_at:
                     ends_at += timedelta(days=1)
-                if starts_at <= now <= ends_at:
+                if starts_at <= now < ends_at:
                     return ScheduledSessionWindow(start=starts_at, end=ends_at)
         return None
-
-    def _start_current_session(self, now: datetime) -> None:
-        session_window = self._get_current_session_window(now)
-        assert session_window is not None, "A scheduled restart must occur inside a session window"
-        self.on_session_started(session_window.start, session_window.end)
 
     def stop_scheduled_runtime(self) -> None:
         self.logger.info("Stopping bot")
@@ -259,11 +239,12 @@ class BotScheduler(ContextualLogger):
         self.logger.info("Restarting bot")
         if self._is_quarantined():
             return
-        if not self.is_in_randomized_playtime(datetime.now()):
+        session_window = self._get_current_session_window(datetime.now())
+        if session_window is None:
             return self.logger.info("Bot is not anymore in playtime")
 
         if not self.is_playing_event.is_set():
-            self._start_current_session(datetime.now())
+            self.on_session_started(session_window.start, session_window.end)
             self.bot_signals.play.emit(False)
             self.shared_signals.launch_account.emit(self.account.apikey.login)
         else:
@@ -351,7 +332,3 @@ def _get_day_scheduler(day: int) -> schedule.Job:
             raise ValueError(f"Unknown day index: {day}")
 
 
-def _slot_minutes(slot: RandomizedSlot) -> tuple[int, int]:
-    start_hour, start_minute = map(int, slot.start.split(":"))
-    end_hour, end_minute = map(int, slot.end.split(":"))
-    return start_hour * 60 + start_minute, end_hour * 60 + end_minute

@@ -122,6 +122,7 @@ class BehaviorCoordinator(ContextualLogger):
                 parent=None,
                 area_id=area_id,
                 sub_area_id=sub_area_id,
+                multiplayer=SettingsService().get().behaviors.multiplayer_fight,
             )
         )
 

@@ -11,7 +11,7 @@ from PyQt6.QtCore import QObject, QThread, QTimer, pyqtSignal, pyqtSlot
 from src.consts import MIN_DATE
 from src.services.background import has_pending_tasks
 from src.services.startup import PreparedAccounts, prepare_startup
-from utils.runtime_support import RuntimeSetupError, error_message
+from utils.runtime_support import error_message
 lazy from src.core.bot.bot_manager import BotManager
 lazy from src.core.bot.lifecycle.scheduler import run_continuously
 lazy from src.gui.main_window import MainWindow
@@ -40,7 +40,7 @@ class StartupTask[ResultT](QThread):
     def run(self) -> None:
         try:
             self.result = self.action(self.progress.emit)
-        except (RuntimeSetupError, OSError) as error:
+        except Exception as error:
             self.error = error
             logger.error("Startup task failed: %s", error_message(error), exc_info=True)
 

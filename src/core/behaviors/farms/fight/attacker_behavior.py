@@ -12,6 +12,7 @@ from DBDofusUnity.datas.protos.non_obf.game.roleplay_pb2 import (
 
 from src.core import config
 from src.core.behaviors.behavior import Behavior
+from src.core.behaviors.farms.fight.party_fighter_behavior import PartyFighterBehavior
 from src.core.behaviors.farms.fight.fight_behavior import FightBehavior
 from src.core.behaviors.movements.map_change_behavior import MapChangeError
 from src.core.behaviors.movements.map_move_behavior import MapMoveError
@@ -40,6 +41,8 @@ class AttackerBehavior(Behavior):
     _wait_for_group: bool = field(init=False, default=False)
     _get_lvl_limit: Callable[[int], float] = staticmethod(config.get_default_fight_group_lvl_limit)
     _monster_ids: set[int] | None = field(init=False, default=None)
+    _party_fighter: PartyFighterBehavior | None = field(init=False, default=None)
+    _waiting_for_party: bool = field(init=False, default=False)
 
     def run(
         self,
@@ -47,16 +50,24 @@ class AttackerBehavior(Behavior):
         wait_for_group: bool = False,
         get_lvl_limit: Callable[[int], float] | None = None,
         monster_ids: set[int] | None = None,
+        party_fighter: PartyFighterBehavior | None = None,
     ) -> None:
+        self._party_fighter = party_fighter
+        self._waiting_for_party = False
         self._monster_ids = monster_ids
-        if get_lvl_limit:
-            self._get_lvl_limit = get_lvl_limit
+        self._get_lvl_limit = get_lvl_limit or config.get_default_fight_group_lvl_limit
         self._wait_for_group = wait_for_group
         self._count_fighted_on_map = 0
         self._count_fight_limit = count_fight_limit
         self.attack_enemy()
 
     def attack_enemy(self, excluded_group_actor_id: int | None = None) -> None:
+        if self._party_fighter is not None and not self._party_fighter.can_engage():
+            if not self._waiting_for_party:
+                self.logger.info("Multiplayer combat waiting for the group on this map")
+                self._waiting_for_party = True
+            return self.run_timer(1, partial(self.attack_enemy, excluded_group_actor_id))
+        self._waiting_for_party = False
         monster_group_info = self.get_next_enemy(excluded_group_actor_id)
         if monster_group_info is None:
             if self._wait_for_group:
@@ -100,6 +111,14 @@ class AttackerBehavior(Behavior):
             )
             return self.attack_enemy()
 
+        if self._party_fighter is not None and not self._party_fighter.prepare_engagement(group_actor_id):
+            return self.attack_enemy()
+        if self._party_fighter is not None:
+            monster = related_actor.actor_information.role_play_actor.monster_group_actor
+            if self.game_state.entity.get_level_monster_group(monster) > self._party_fighter.monster_level_cap():
+                self._party_fighter.clear_engagement()
+                return self.attack_enemy(excluded_group_actor_id=group_actor_id)
+
         self.event_manager.on(
             msg_type=FightMapInformationEvent,
             callback=self.on_fight_map_information_event,
@@ -113,6 +132,8 @@ class AttackerBehavior(Behavior):
         self.event_manager.send(request)
 
     def on_fight_map_information_timeout(self, group_actor_id: int) -> None:
+        if self._party_fighter is not None:
+            self._party_fighter.clear_engagement()
         if self.game_state.fight.in_fight:
             self.logger.warning(
                 "Fight context entered without FightMapInformationEvent; forcing reconnect to resync"
@@ -129,9 +150,12 @@ class AttackerBehavior(Behavior):
         self.fight_behavior.start(
             callback=self.on_fight_behavior_finish,
             parent=self,
+            ready_when=None if self._party_fighter is None else self.game_state.everyone_has_joined,
         )
 
     def on_fight_behavior_finish(self, error_code: str | None):
+        if self._party_fighter is not None:
+            self._party_fighter.clear_engagement()
         self.raise_if_error(error_code)
         self._count_fighted_on_map += 1
         if self.bot_signals:
@@ -145,6 +169,11 @@ class AttackerBehavior(Behavior):
 
     def get_next_enemy(self, excluded_group_actor_id: int | None = None) -> MonsterGroupToAttack | None:
         monster_group_infos: list[MonsterGroupToAttack] = []
+        level_limit = (
+            self._get_lvl_limit(self.game_state.player.limited_lvl)
+            if self._party_fighter is None
+            else self._party_fighter.monster_level_cap()
+        )
         for (
             actor_id,
             mp_group,
@@ -158,7 +187,7 @@ class AttackerBehavior(Behavior):
                 self.logger,
                 monster_group,
                 monster_group_lvl,
-                self._get_lvl_limit(self.game_state.player.limited_lvl),
+                level_limit,
                 self._monster_ids,
             ):
                 continue

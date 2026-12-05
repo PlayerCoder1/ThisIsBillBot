@@ -2,6 +2,7 @@ import hashlib
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import partial
 from math import floor
 
 from DBDofusUnity.datas.protos.non_obf.game.connection_pb2 import PongEvent
@@ -185,12 +186,20 @@ class GameSessionBehavior(Behavior):
         self.event_manager.send(
             ChallengeBonusChoiceRequest(challenge_bonus=ChallengeBonus.CHALLENGE_DROP_BONUS)
         )
+        expected_fighters = self.game_state.expected_party_fighter_ids
         self.run_timer(
             HumanTimingsService().get_timing_fight_challenge_ready(),
-            lambda: self.event_manager.send(
-                ChallengeReadyRequest(challenge_mod=ChallengeMod.CHALLENGE_CHOICE)
-            ),
+            partial(self._send_challenge_ready, expected_fighters),
         )
+
+    def _send_challenge_ready(self, expected_fighters: frozenset[int] | None) -> None:
+        if expected_fighters is not None:
+            if self.game_state.expected_party_fighter_ids is not expected_fighters:
+                return
+            if not self.game_state.everyone_has_joined():
+                self.run_timer(0.25, partial(self._send_challenge_ready, expected_fighters))
+                return
+        self.event_manager.send(ChallengeReadyRequest(challenge_mod=ChallengeMod.CHALLENGE_CHOICE))
 
     def _on_challenge_proposal(self, msg: ChallengeProposalEvent) -> None:
         if not msg.challenge_proposals:

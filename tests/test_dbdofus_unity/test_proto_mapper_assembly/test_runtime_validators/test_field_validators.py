@@ -1,6 +1,8 @@
 from DBDofusUnity.dofus_unity_reader.data_center.data_reader import DataReader
 from DBDofusUnity.dofus_unity_reader.game_constants.directions import DirectionsEnum
 from DBDofusUnity.datas.protos.non_obf.game.fight_pb2 import FightEndEvent
+from DBDofusUnity.datas.protos.non_obf.game.common_pb2 import FightType
+from DBDofusUnity.datas.protos.non_obf.game.fight_preparation_pb2 import FightJoinRequest, FightStartingEvent
 from DBDofusUnity.datas.protos.non_obf.game.guild_mission_pb2 import ServerMaintenanceEvent
 from DBDofusUnity.datas.protos.non_obf.game.spell_pb2 import SpellVariantActivationEvent
 from DBDofusUnity.proto_mapper_assembly.validators.global_validators import (
@@ -52,6 +54,16 @@ from DBDofusUnity.proto_mapper_assembly.validators.field_validators import (
 
 
 class TestFieldValidators:
+    def test_fight_preparation_accepts_signed_actor_ids_and_known_fight_types(self) -> None:
+        start = VALIDATORS_ON_FIELD[FightStartingEvent]
+        join = VALIDATORS_ON_FIELD[FightJoinRequest]
+        assert start["defender_id"](-123) is True
+        assert start["attacker_id"](0) is False
+        assert start["fight_type"](FightType.FIGHT_TYPE_PvM) is True
+        assert start["fight_type"](max(FightType.values()) + 1) is False
+        assert join["fight_id"](0) is False
+        assert join["fighter_id"](123) is True
+
     def test_location_and_numeric_validators(self) -> None:
         assert is_valid_tab_number(1) is True
         assert is_valid_direction(next(iter(DirectionsEnum))) is True

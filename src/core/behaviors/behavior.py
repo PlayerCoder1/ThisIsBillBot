@@ -139,10 +139,21 @@ class Behavior(ContextualLogger):
             wait_time = get_random_range(range_time)
         else:
             wait_time = range_time
-        timer = Timer(wait_time, lambda: self.run_timed_func(func))
+
+        def on_timer() -> None:
+            with self._state_lock:
+                if timer not in self.timers:
+                    return
+                self.timers.remove(timer)
+            self.run_timed_func(func)
+
+        timer = Timer(wait_time, on_timer)
         timer.daemon = True
-        self.timers.append(timer)
-        timer.start()
+        with self._state_lock:
+            if self._state != BehaviorState.RUNNING:
+                return
+            self.timers.append(timer)
+            timer.start()
 
     def run_timed_func(self, func: Callable[[], None]) -> None:
         with self._state_lock:
@@ -179,9 +190,10 @@ class Behavior(ContextualLogger):
 
     def clear_behavior(self) -> None:
         with self.event_manager.lock:
-            for timer in self.timers:
-                timer.cancel()
-            self.timers.clear()
+            with self._state_lock:
+                for timer in self.timers:
+                    timer.cancel()
+                self.timers.clear()
 
             self.event_manager.clear_listener_by_origin(self)
             self.event_manager.clear_modifier_by_origin(self)

@@ -46,3 +46,32 @@ def test_starts_sunday_session_after_midnight(
             launch.assert_called_once_with(bot_scheduler.account.apikey.login)
     finally:
         bot_scheduler.stop()
+
+
+@pytest.mark.parametrize("now", [datetime(2026, 12, 5, 17, 30, 25), datetime(2026, 12, 7, 1, 0, 25)])
+def test_start_and_restart_skip_expired_slots(
+    bot_scheduler: BotScheduler, monkeypatch: pytest.MonkeyPatch, now: datetime
+) -> None:
+    class FixedClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now
+
+    bot_scheduler._randomized_slots_by_day = {
+        5: [scheduler.RandomizedSlot(start="16:00", end="17:30")],
+        6: [scheduler.RandomizedSlot(start="23:30", end="01:00")],
+    }
+    monkeypatch.setattr(scheduler, "datetime", FixedClock)
+    monkeypatch.setattr(bot_scheduler, "_schedule_profile_jobs", Mock())
+    monkeypatch.setattr(bot_scheduler, "_is_quarantined", lambda: False)
+    monkeypatch.setattr(bot_scheduler, "get_bot_config", lambda: BotConfig(schedule_profile="A"))
+    launch = Mock()
+    monkeypatch.setattr(bot_scheduler.shared_signals.launch_account, "emit", launch)
+    started = Mock()
+    bot_scheduler.on_session_started = started
+
+    bot_scheduler.start()
+    bot_scheduler._planned_restart_bot()
+
+    started.assert_not_called()
+    launch.assert_not_called()

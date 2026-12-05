@@ -1,6 +1,9 @@
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
+from DBDofusUnity.datas.protos.non_obf.game.common_pb2 import FightOutcome
 from DBDofusUnity.datas.protos.non_obf.game.fight_pb2 import (
+    FightEndEvent,
     FightTurnStartPlayingEvent,
 )
 from DBDofusUnity.datas.protos.non_obf.game.gamemap_pb2 import (
@@ -33,7 +36,11 @@ class FightBehavior(Behavior):
     login: str
     auto_equipment_from_inventory_behavior: AutoEquipmentFromInventoryBehavior
 
-    def run(self) -> None:
+    _ready_when: Callable[[], bool] | None = field(init=False, default=None)
+
+    def run(self, ready_when: Callable[[], bool] | None = None) -> None:
+        self._ready_when = ready_when
+        self.event_manager.on(FightEndEvent, self.log_fight_rewards, originator=self, once=True)
         self.run_timer(FIGHT_TIMEOUT_SECONDS, self.on_fight_timeout)
         self.event_manager.on(
             MapComplementaryInformationEvent,
@@ -51,6 +58,28 @@ class FightBehavior(Behavior):
                 once=True,
             )
 
+    def log_fight_rewards(self, msg: FightEndEvent) -> None:
+        character_id = self.game_state.player.character_id
+        for result in msg.results:
+            fighter = result.fighter_list_entry
+            if fighter.fighter_id != character_id or not fighter.HasField("player_list_entry"):
+                continue
+            experience = sum(
+                data.experience_data.experience_fight_delta
+                for data in fighter.player_list_entry.additional
+                if data.HasField("experience_data")
+            )
+            loot = {item.id: item.quantity for item in result.rewards.objects}
+            self.logger.info(
+                "Combat result mode=%s map=%s victory=%s xp=%s drops=%s",
+                "multiplayer" if self._ready_when is not None else "solo",
+                self.game_state.map.map_id,
+                result.outcome == FightOutcome.RESULT_VICTORY,
+                experience,
+                loot,
+            )
+            break
+
     def on_fight_map_initialized(self):
         self.event_manager.on(FightTurnStartPlayingEvent, self.on_player_turn_event, originator=self)
         if self.game_state.fight.is_our_turn:
@@ -59,7 +88,7 @@ class FightBehavior(Behavior):
         elif len(self.game_state.fight.fight_placement_possible_positions) != 0:
             self.logger.info("It's fight preparation time")
             self.fight_preparation_behavior.start(
-                callback=self.on_fight_preparation_behavior_finish, parent=self
+                callback=self.on_fight_preparation_behavior_finish, parent=self, ready_when=self._ready_when
             )
 
     def on_map_complementary_information_event(self, msg: MapComplementaryInformationEvent):

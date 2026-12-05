@@ -4,8 +4,20 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
+from PyQt6.QtCore import QObject
 
+from src.gui.startup_coordinator import StartupTask
 from src.services import game_version, install_validation
+
+
+def test_startup_task_records_unexpected_errors() -> None:
+    error = AssertionError("startup assertion")
+    parent = QObject()
+    task = StartupTask(Mock(side_effect=error), Mock(), parent)
+
+    task.run()
+
+    assert task.error is error
 
 
 def test_entrypoint_defers_validation_to_the_gui_startup(monkeypatch: pytest.MonkeyPatch) -> None:
