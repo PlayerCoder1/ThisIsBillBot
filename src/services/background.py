@@ -13,8 +13,8 @@ _running: set[object] = set()
 BackgroundResultT = TypeVar("BackgroundResultT")
 
 
-def has_pending_tasks() -> bool:
-    return bool(_running)
+def pending_task_names() -> tuple[str, ...]:
+    return tuple(sorted(task.objectName() for task in _running if isinstance(task, QThread)))
 
 
 def _report_task_error(error: object) -> None:
@@ -48,9 +48,12 @@ def run_in_background(
     on_error: Callable[[object], None] | None = None,
     on_progress: Callable[[str], None] | None = None,
     parent: QObject | None = None,
+    *,
+    name: str | None = None,
 ) -> None:
     worker = Worker(func)
     thread = QThread(parent)
+    thread.setObjectName(name or getattr(func, "__qualname__", type(func).__qualname__))
 
     _running.add(worker)
     _running.add(thread)

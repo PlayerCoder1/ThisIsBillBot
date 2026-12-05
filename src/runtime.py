@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import QTimer
@@ -23,4 +24,5 @@ def run_gui(
     window.show()
     QTimer.singleShot(0, coordinator.start)
     result = application.exec()
+    logging.getLogger(__name__).info("GUI event loop exited")
     return 1 if coordinator.failed else result

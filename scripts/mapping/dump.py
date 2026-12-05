@@ -24,7 +24,7 @@ from DBDofusUnity.consts import (
     PROTOC_PATH,
     PROTOCOL_GAME_DUMP_CS_RELATIVE_PATH,
     PROTODEC_EXECUTABLE,
-    RUNTIME_DATA_FILE,
+    RUNTIME_CAPTURE_DIR,
     require_game_toolchain,
 )
 from DBDofusUnity.proto_mapper_assembly.controllers.pinned_pairs import write_pinned_pairs
@@ -180,8 +180,8 @@ def _archive_dump_inputs(source: Path, destination: Path) -> None:
 
 
 def _clear_mapping_inputs_before_pipeline() -> None:
-    if RUNTIME_DATA_FILE.exists():
-        RUNTIME_DATA_FILE.unlink()
+    for batch in RUNTIME_CAPTURE_DIR.glob("*.json"):
+        batch.unlink(missing_ok=True)
 
     write_pinned_pairs(PINNED_PAIRS_FILE, PinnedPairsConfig(pairs=[]))
 

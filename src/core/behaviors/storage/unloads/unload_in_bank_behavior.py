@@ -35,7 +35,7 @@ class UnloadInBankBehavior(RecoverableBehavior):
             )
             return self.finish()
 
-        self.logger.info(f"Starting bank unload (pods: {self.game_state.inventory.pod_percentage}%)")
+        self.logger.info(f"Starting bank unload (pods: {self.game_state.inventory.pod_percentage:.2%})")
         self.enter_bank_chest_behavior.start(callback=self.on_enter_bank_chest_behavior, parent=self)
 
     def on_enter_bank_chest_behavior(self, error_code: str | None) -> None:

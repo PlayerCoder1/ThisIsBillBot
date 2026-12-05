@@ -11,7 +11,7 @@ def seed_runtime_content(
     tmp_path: Path,
     content_by_name: Mapping[str, Sequence[Mapping[str, object]]],
     *,
-    filename: str = "instancied_msg_infos.json",
+    filename: str = "seed.json",
 ) -> None:
     entries_by_name = {
         name: [_with_meta_defaults(entry, capture_sequence) for capture_sequence, entry in enumerate(entries)]
@@ -21,7 +21,9 @@ def seed_runtime_content(
         "schema_fingerprint": get_obfuscated_proto_schema_fingerprint(),
         "root": entries_by_name,
     }
-    (tmp_path / filename).write_text(json.dumps(document, default=_json_default), encoding="utf-8")
+    directory = tmp_path / "captures"
+    directory.mkdir(exist_ok=True)
+    (directory / filename).write_text(json.dumps(document, default=_json_default), encoding="utf-8")
 
 
 def _with_meta_defaults(entry: Mapping[str, object], capture_sequence: int) -> dict[str, object]:

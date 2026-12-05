@@ -9,16 +9,19 @@ from typing import cast
 from PyQt6.QtCore import QObject, QThread, QTimer, pyqtSignal, pyqtSlot
 
 from src.consts import MIN_DATE
-from src.services.background import has_pending_tasks
+from src.core.config import ENABLE_MSG_CAPTURE
+from src.services.background import pending_task_names, run_in_background
 from src.services.startup import PreparedAccounts, prepare_startup
 from utils.runtime_support import error_message
 lazy from src.core.bot.bot_manager import BotManager
 lazy from src.core.bot.lifecycle.scheduler import run_continuously
 lazy from src.gui.main_window import MainWindow
 lazy from src.protocol.protocol_game import install_capture_hooks
+lazy from DBDofusUnity.proto_mapper_assembly.runtime.runtime_store import RuntimeDataStore
 lazy from src.services.user_activity import UserActivityService
 
 logger = logging.getLogger()
+CAPTURE_CHECKPOINT_TASK = "Protocol capture checkpoint"
 type StartupValidation = Callable[[Callable[[str], None]], None]
 
 
@@ -69,6 +72,11 @@ class StartupCoordinator(QObject):
         self._account_index = 0
         self._closing = False
         self._shutdown_started = False
+        self._close_started_at = 0.0
+        self._next_shutdown_wait_log = 0.0
+        self._capture_timer = QTimer(self)
+        self._capture_timer.setInterval(60_000)
+        self._capture_timer.timeout.connect(self._checkpoint_capture)
         self._accounts_timer = QTimer(self)
         self._accounts_timer.setSingleShot(True)
         self._accounts_timer.timeout.connect(self._add_accounts)
@@ -122,6 +130,8 @@ class StartupCoordinator(QObject):
             self.update_started.emit()
             return
         install_capture_hooks()
+        if ENABLE_MSG_CAPTURE:
+            self._capture_timer.start()
         self._prepared = result
         self._account_index = 0
         manager_type = cast(type[BotManager], result.manager_type)
@@ -195,6 +205,9 @@ class StartupCoordinator(QObject):
         if self._closing:
             return
         self._closing = True
+        self._close_started_at = perf_counter()
+        logger.info("Application close requested")
+        self._capture_timer.stop()
         if self.manager is not None:
             self.manager.disconnect_signals()
         self._cancelled.set()
@@ -202,9 +215,16 @@ class StartupCoordinator(QObject):
         self._prepared = None
         if self._task is None:
             self._start_shutdown()
+        else:
+            logger.info("Shutdown waiting for the active startup task")
+
+    def _checkpoint_capture(self) -> None:
+        if CAPTURE_CHECKPOINT_TASK not in pending_task_names():
+            run_in_background(lambda _: RuntimeDataStore().write_captured_content(), name=CAPTURE_CHECKPOINT_TASK)
 
     def _start_shutdown(self) -> None:
         self._shutdown_started = True
+        logger.info("Starting runtime shutdown (%.3f s since close request)", perf_counter() - self._close_started_at)
         self._cease_running.set()
         manager = self.manager
 
@@ -217,7 +237,17 @@ class StartupCoordinator(QObject):
         self._work(shutdown, lambda _: None)
 
     def _maybe_closed(self) -> None:
-        if has_pending_tasks():
+        tasks = pending_task_names()
+        if tasks:
+            now = perf_counter()
+            if now >= self._next_shutdown_wait_log:
+                logger.info(
+                    "Shutdown waiting for background tasks after %.3f s: %s",
+                    now - self._close_started_at,
+                    ", ".join(tasks),
+                )
+                self._next_shutdown_wait_log = now + 5.0
             QTimer.singleShot(25, self._maybe_closed)
         else:
+            logger.info("Closing application window (%.3f s since close request)", perf_counter() - self._close_started_at)
             self.closed.emit()

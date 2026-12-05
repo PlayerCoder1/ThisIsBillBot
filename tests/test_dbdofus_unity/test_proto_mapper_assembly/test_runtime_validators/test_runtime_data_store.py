@@ -9,13 +9,19 @@ from tests.fixtures.proto_mapper.runtime_builders import runtime_entry
 from google.protobuf.empty_pb2 import Empty
 
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage
-from DBDofusUnity.proto_mapper_assembly.interfaces.runtime_data import RuntimeCaptureDocument
 from DBDofusUnity.proto_mapper_assembly.runtime.runtime_store import RuntimeDataStore
+from utils.singleton import Singleton
+
+
+def _reload_capture() -> RuntimeDataStore:
+    Singleton._instances.pop(RuntimeDataStore)
+    return RuntimeDataStore()
 
 
 def _write_runtime_capture(
     path: Path, schema_fingerprint: str, root: dict[str, list[dict[str, object]]]
 ) -> None:
+    path.parent.mkdir(exist_ok=True)
     path.write_text(
         json.dumps({"schema_fingerprint": schema_fingerprint, "root": root}),
         encoding="utf-8",
@@ -49,10 +55,7 @@ class TestRuntimeDataStore:
         get_game_msg(game_message.SerializeToString(), do_dump_values=True, from_server=from_server)
         runtime_data_store.write_captured_content()
 
-        captured_messages = RuntimeCaptureDocument.model_validate_json(
-            runtime_data_store.path.read_text(encoding="utf-8")
-        )
-        assert captured_messages.schema_fingerprint == runtime_data_store.schema_fingerprint
+        captured_messages = _reload_capture().content_by_name
         assert captured_messages.root[spell_event_name][0].from_server is from_server
         assert captured_messages.root[game_message.DESCRIPTOR.full_name][0].from_server is None
         assert captured_messages.root[spell_item_name][0].from_server is None
@@ -79,7 +82,7 @@ class TestRuntimeDataStore:
         get_game_msg(game_message.SerializeToString(), do_dump_values=False, from_server=True)
         runtime_data_store.write_captured_content()
 
-        assert not runtime_data_store.path.exists()
+        assert not _reload_capture().content_by_name.root
 
     def test_capture_rejects_root_payload_without_direction(
         self, runtime_data_store: RuntimeDataStore
@@ -87,13 +90,13 @@ class TestRuntimeDataStore:
         with pytest.raises(ValidationError, match="Captured root payloads require from_server"):
             runtime_data_store.add_msg(Empty(), from_server=None, is_game_msg=False)
         runtime_data_store.write_captured_content()
-        assert not runtime_data_store.path.exists()
+        assert not _reload_capture().content_by_name.root
 
     def test_loading_capture_rejects_root_payload_without_direction(
-        self, runtime_data_store: RuntimeDataStore
+        self, runtime_data_store: RuntimeDataStore, tmp_path: Path
     ) -> None:
         _write_runtime_capture(
-            runtime_data_store.path,
+            tmp_path / "captures" / "seed.json",
             runtime_data_store.schema_fingerprint,
             {"Alpha": [runtime_entry({}) | {"from_server": None}]},
         )
@@ -111,9 +114,7 @@ class TestRuntimeDataStore:
         runtime_data_store.add_msg(Empty(), from_server=True, is_game_msg=False)
         runtime_data_store.write_captured_content()
 
-        runtime_root = RuntimeCaptureDocument.model_validate_json(
-            runtime_data_store.path.read_text(encoding="utf-8")
-        )
+        runtime_root = _reload_capture().content_by_name
         assert [instance.capture_sequence for instance in runtime_root.root["google.protobuf.Empty"]] == [
             0,
             0,
@@ -130,9 +131,7 @@ class TestRuntimeDataStore:
         runtime_data_store.add_msg(Empty(), from_server=True, is_game_msg=False)
         runtime_data_store.write_captured_content()
 
-        runtime_root = RuntimeCaptureDocument.model_validate_json(
-            runtime_data_store.path.read_text(encoding="utf-8")
-        )
+        runtime_root = _reload_capture().content_by_name
         instance = runtime_root.root["google.protobuf.Empty"][0]
         assert instance.capture_sequence is None
         assert instance.capture_session_id is None
@@ -143,7 +142,7 @@ class TestRuntimeDataStore:
         tmp_path: Path,
     ) -> None:
         _write_runtime_capture(
-            tmp_path / "instancied_msg_infos.json",
+            tmp_path / "captures" / "seed.json",
             runtime_data_store.schema_fingerprint,
             {
                 "Alpha": [
@@ -161,22 +160,31 @@ class TestRuntimeDataStore:
             obf_messages_by_cls={"Alpha": message},
         ) == {"session-a": (2, 4), "session-b": (1,)}
 
-    def test_runtime_data_store_deletes_legacy_capture_without_fingerprint(
-        self,
-        runtime_data_store: RuntimeDataStore,
-        tmp_path: Path,
+    def test_checkpoints_only_save_new_entries(
+        self, runtime_data_store: RuntimeDataStore, tmp_path: Path
     ) -> None:
-        store_path = tmp_path / "instancied_msg_infos.json"
-        store_path.write_text(json.dumps({"Alpha": [runtime_entry({"value": 1})]}), encoding="utf-8")
+        name = Empty.DESCRIPTOR.full_name
+        runtime_data_store.start_connection_capture_sequence()
+        runtime_data_store.add_msg(Empty(), from_server=True, is_game_msg=False)
         runtime_data_store.write_captured_content()
-        assert not store_path.exists()
+        (first_batch,) = (tmp_path / "captures").glob("*.json")
+        original = first_batch.read_bytes()
 
-    def test_runtime_data_store_deletes_capture_from_another_schema(
+        runtime_data_store.add_msg(Empty(), from_server=True, is_game_msg=False)
+        runtime_data_store.write_captured_content()
+        runtime_data_store.write_captured_content()
+
+        assert first_batch.read_bytes() == original
+        assert len(list((tmp_path / "captures").glob("*.json"))) == 2
+        entries = _reload_capture().content_by_name.root[name]
+        assert [entry.capture_sequence for entry in entries] == [0, 1]
+
+    def test_runtime_data_store_ignores_capture_from_another_schema(
         self,
         runtime_data_store: RuntimeDataStore,
         tmp_path: Path,
     ) -> None:
-        store_path = tmp_path / "instancied_msg_infos.json"
+        store_path = tmp_path / "captures" / "seed.json"
         _write_runtime_capture(
             store_path,
             "different-schema-fingerprint",
@@ -191,7 +199,7 @@ class TestRuntimeDataStore:
             )
             == ()
         )
-        assert not store_path.exists()
+        assert store_path.exists()
 
     def test_runtime_data_store_caps_per_name(
         self,
@@ -201,7 +209,7 @@ class TestRuntimeDataStore:
         cap = 1_500
         oversized = [{"i": index} for index in range(cap + 50)]
         _write_runtime_capture(
-            tmp_path / "instancied_msg_infos.json",
+            tmp_path / "captures" / "seed.json",
             runtime_data_store.schema_fingerprint,
             {"Big": [runtime_entry(payload) for payload in oversized]},
         )
@@ -222,7 +230,7 @@ class TestRuntimeDataStore:
         tmp_path: Path,
     ) -> None:
         _write_runtime_capture(
-            tmp_path / "instancied_msg_infos.json",
+            tmp_path / "captures" / "seed.json",
             runtime_data_store.schema_fingerprint,
             {
                 "kmv.kmt": [runtime_entry({"value": 1})],

@@ -1,18 +1,16 @@
-import json
 import logging
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
-from pathlib import Path
 from threading import RLock
-from time import perf_counter
+from time import time_ns
 from uuid import uuid4
 
 from google.protobuf.descriptor import FieldDescriptor
 from google.protobuf.message import Message
 
-from DBDofusUnity.consts import RUNTIME_DATA_FILE
+from DBDofusUnity.consts import RUNTIME_CAPTURE_DIR
 from DBDofusUnity.proto_mapper_assembly.helpers.non_obf_names import build_filtered_message_namespace
 from DBDofusUnity.proto_mapper_assembly.interfaces.dump_cs_message import DumpCSMessage
 from DBDofusUnity.proto_mapper_assembly.interfaces.runtime_data import (
@@ -24,6 +22,7 @@ from DBDofusUnity.proto_mapper_assembly.interfaces.runtime_data import (
 )
 from DBDofusUnity.proto_mapper_assembly.runtime.proto_schema import get_obfuscated_proto_schema_fingerprint
 from src.core.config import ENABLE_MSG_CAPTURE
+from utils.atomic_file import atomic_write_text
 from utils.singleton import Singleton
 
 MAX_COUNT_BY_NAME = 1_500
@@ -37,10 +36,10 @@ type CaptureSequencesBySession = dict[str, tuple[int, ...]]
 @dataclass
 class RuntimeDataStore(metaclass=Singleton):
     _lock: RLock = field(init=False, default_factory=RLock)
+    _write_lock: RLock = field(init=False, default_factory=RLock)
     _capture_sequence_index: int | None = field(init=False, default=None)
     _capture_session_id: str | None = field(init=False, default=None)
-    _capture_target_path: Path | None = field(init=False, default=None)
-    _has_unsaved_changes: bool = field(init=False, default=False)
+    _pending: ContentByName = field(init=False, default_factory=dict)
 
     def __hash__(self) -> int:
         return 0
@@ -141,22 +140,14 @@ class RuntimeDataStore(metaclass=Singleton):
 
     @cached_property
     def content_by_name(self) -> RuntimeRoot:
-        path = self.path
-        if not path.exists():
-            return RuntimeRoot(root={})
-        data = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or "schema_fingerprint" not in data:
-            path.unlink(missing_ok=True)
-            return RuntimeRoot(root={})
-        capture_document = RuntimeCaptureDocument.model_validate(data)
-        if capture_document.schema_fingerprint != self.schema_fingerprint:
-            path.unlink(missing_ok=True)
-            return RuntimeRoot(root={})
-        return RuntimeRoot(root=capture_document.root)
-
-    @cached_property
-    def path(self) -> Path:
-        return RUNTIME_DATA_FILE
+        by_name: ContentByName = {}
+        for path in sorted(RUNTIME_CAPTURE_DIR.glob("*.json")):
+            batch = RuntimeCaptureDocument.model_validate_json(path.read_bytes())
+            if batch.schema_fingerprint != self.schema_fingerprint:
+                continue
+            for name, entries in batch.root.items():
+                by_name.setdefault(name, []).extend(entries)
+        return RuntimeRoot(root={name: tuple(entries) for name, entries in by_name.items()})
 
     @cached_property
     def _writing_content(self) -> ContentByName:
@@ -166,8 +157,6 @@ class RuntimeDataStore(metaclass=Singleton):
         if not ENABLE_MSG_CAPTURE:
             return
         with self._lock:
-            if self._capture_target_path is None:
-                self._capture_target_path = self.path
             capture_sequence = self._capture_sequence_index
             if capture_sequence is not None:
                 self._capture_sequence_index = capture_sequence + 1
@@ -271,28 +260,26 @@ class RuntimeDataStore(metaclass=Singleton):
             existing = self._writing_content.setdefault(name, [])
             if len(existing) < MAX_COUNT_BY_NAME:
                 existing.append(value_by_field)
-                self._has_unsaved_changes = True
+                self._pending.setdefault(name, []).append(value_by_field)
         return value_by_field
 
     def write_captured_content(self) -> None:
         if not ENABLE_MSG_CAPTURE:
             return
-        with self._lock:
-            _ = self.content_by_name
-            target_path = self._capture_target_path
-            if target_path is None or not self._writing_content or not self._has_unsaved_changes:
-                return
-            if not target_path.parent.exists():
-                return
-            started_at = perf_counter()
+        with self._write_lock:
+            with self._lock:
+                if not self._pending:
+                    return
+                pending = {name: tuple(entries) for name, entries in self._pending.items()}
             runtime_document = RuntimeCaptureDocument.model_construct(
                 schema_fingerprint=self.schema_fingerprint,
-                root={name: tuple(entries) for name, entries in self._writing_content.items()},
+                root=pending,
             )
-            target_path.write_text(runtime_document.model_dump_json(), encoding="utf-8")
-            self._has_unsaved_changes = False
-            logger.info(
-                "Wrote captured protocol data (%d bytes) in %.3f seconds",
-                target_path.stat().st_size,
-                perf_counter() - started_at,
-            )
+            target_path = RUNTIME_CAPTURE_DIR / f"{time_ns():020d}-{uuid4().hex}.json"
+            atomic_write_text(target_path, runtime_document.model_dump_json())
+            with self._lock:
+                for name, entries in pending.items():
+                    queued = self._pending[name]
+                    del queued[: len(entries)]
+                    if not queued:
+                        del self._pending[name]

@@ -103,7 +103,7 @@ OBF_PROTO_OUTPUT: Path = PROTOS_ROOT / "obf" / "game"
 NON_OBF_PROTO_OUTPUT: Path = PROTOS_ROOT / "non_obf" / "game"
 NON_OBF_NEW_DUMP_CS_FILE: Path = NON_OBFUSCATED_DATA_DIR / "Ankama.Dofus.Protocol.Game.override.json"
 
-RUNTIME_DATA_FILE: Path = PROTO_MAPPER_DATA_ROOT / "instancied_msg_infos.json"
+RUNTIME_CAPTURE_DIR: Path = PROTO_MAPPER_DATA_ROOT / "instancied_msg_infos.batches"
 
 OBF_PROTO_ACCESSES_FILE: Path = OBFUSCATED_DATA_DIR / "proto_accesses.json"
 NON_OBF_PROTO_ACCESSES_FILE: Path = NON_OBFUSCATED_DATA_DIR / "proto_accesses.json"

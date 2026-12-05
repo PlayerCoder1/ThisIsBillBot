@@ -197,6 +197,7 @@ class PartyFighterBehavior(Behavior):
         self.fight_behavior.start(
             callback=self.on_fight_finished,
             parent=self,
+            mode="multiplayer",
             ready_when=self.game_state.everyone_has_joined,
         )
 

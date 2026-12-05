@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from DBDofusUnity.datas.protos.non_obf.game.common_pb2 import FightOutcome
 from DBDofusUnity.datas.protos.non_obf.game.fight_pb2 import (
@@ -25,6 +26,7 @@ from src.services.human_timings import HumanTimingsService
 
 FIGHT_TIMEOUT_SECONDS = 30 * 60
 CHARACTERISTIC_UPGRADE_WAIT_SECONDS = 0.05
+type FightMode = Literal["solo", "multiplayer", "resumed"]
 
 
 @dataclass
@@ -37,9 +39,11 @@ class FightBehavior(Behavior):
     auto_equipment_from_inventory_behavior: AutoEquipmentFromInventoryBehavior
 
     _ready_when: Callable[[], bool] | None = field(init=False, default=None)
+    _mode: FightMode = field(init=False, default="solo")
 
-    def run(self, ready_when: Callable[[], bool] | None = None) -> None:
+    def run(self, ready_when: Callable[[], bool] | None = None, *, mode: FightMode = "solo") -> None:
         self._ready_when = ready_when
+        self._mode = mode
         self.event_manager.on(FightEndEvent, self.log_fight_rewards, originator=self, once=True)
         self.run_timer(FIGHT_TIMEOUT_SECONDS, self.on_fight_timeout)
         self.event_manager.on(
@@ -72,7 +76,7 @@ class FightBehavior(Behavior):
             loot = {item.id: item.quantity for item in result.rewards.objects}
             self.logger.info(
                 "Combat result mode=%s map=%s victory=%s xp=%s drops=%s",
-                "multiplayer" if self._ready_when is not None else "solo",
+                self._mode,
                 self.game_state.map.map_id,
                 result.outcome == FightOutcome.RESULT_VICTORY,
                 experience,

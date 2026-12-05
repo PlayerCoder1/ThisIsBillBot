@@ -380,12 +380,15 @@ class BotManager:
             bot.behavior_coordinator.stop_behaviors()
 
     def shutdown(self, *, close_activity: bool = True) -> None:
+        started_at = monotonic()
         activity = UserActivityService()
         activity.record("info", "Application shutdown requested.")
         try:
+            logger.info("Runtime shutdown: stopping the account scheduler")
             if self._account_scheduler_started:
                 self.account_scheduler.stop()
             bots = list(self.bot_by_account_id.values())
+            logger.info("Runtime shutdown: stopping %d bots (+%.3f s)", len(bots), monotonic() - started_at)
             for bot in bots:
                 bot.connection_handler.begin_shutdown()
             self.safe_stop_bots(bots)
@@ -395,10 +398,13 @@ class BotManager:
                 bot.watchdog.stop()
                 if bot.debug_recorder is not None:
                     bot.debug_recorder.stop()
+            logger.info("Runtime shutdown: closing proxy connections (+%.3f s)", monotonic() - started_at)
             self.proxy_listener.shutdown()
         finally:
             if close_activity:
+                logger.info("Runtime shutdown: draining user activity (+%.3f s)", monotonic() - started_at)
                 activity.close()
+        logger.info("Runtime shutdown finished in %.3f s", monotonic() - started_at)
 
     def disconnect_signals(self) -> None:
         self.shared_signals.launch_account.disconnect(self.on_launch_account)

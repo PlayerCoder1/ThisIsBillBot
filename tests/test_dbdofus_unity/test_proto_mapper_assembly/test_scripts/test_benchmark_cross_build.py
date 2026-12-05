@@ -1,9 +1,10 @@
 from pathlib import Path
-from unittest.mock import PropertyMock, patch
+from unittest.mock import patch
 
 from DBDofusUnity.proto_mapper_assembly.controllers.matching_inputs_loader import NonObfMatchingInputs
 from DBDofusUnity.proto_mapper_assembly.interfaces.matching_inputs import MatchingInputs
 from DBDofusUnity.proto_mapper_assembly.interfaces.pinned_pairs import PinnedPair, PinnedPairsConfig
+from DBDofusUnity.proto_mapper_assembly.runtime import runtime_store
 from DBDofusUnity.proto_mapper_assembly.runtime.runtime_store import RuntimeDataStore
 from scripts.mapping.debug import benchmark_cross_build as benchmark
 from tests.fixtures.proto_mapper.message_builders import EMPTY_ACCESS_TRACE
@@ -42,15 +43,14 @@ def test_replay_never_accesses_the_production_capture_path(tmp_path: Path) -> No
     (tmp_path / benchmark.PINNED_PAIRS_FILE.name).write_text('{"pairs":[]}', encoding="utf-8")
 
     with (
-        patch.object(
-            RuntimeDataStore, "path", new_callable=PropertyMock, side_effect=AssertionError("capture path")
-        ) as capture_path,
+        patch.object(runtime_store, "RUNTIME_CAPTURE_DIR") as capture_directory,
         patch.object(benchmark, "load_matching_inputs_for_obf_build", return_value=inputs),
         patch.object(benchmark, "match_messages", wraps=benchmark.match_messages) as match,
     ):
+        capture_directory.glob.side_effect = AssertionError("production capture directory")
         replay = benchmark._replay_era(tmp_path, reference)
 
-    capture_path.assert_not_called()
+    capture_directory.glob.assert_not_called()
     store = match.call_args.kwargs["run_config"].runtime_data_store
     assert store is not production_store
     assert store.content_by_name.root == {}

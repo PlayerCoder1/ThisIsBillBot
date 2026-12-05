@@ -43,7 +43,7 @@ class RecoverableBehavior(Behavior, ABC):
 
         if self.game_state.fight.in_fight:
             self.logger.info("A fight is running, playing it before going on")
-            return self.recovery.fight_behavior.start(callback=on_recovery_finished, parent=self)
+            return self.recovery.fight_behavior.start(callback=on_recovery_finished, parent=self, mode="resumed")
 
         if self.game_state.map.is_in_haven_bag:
             self.logger.info("Still in the haven bag, leaving it before going on")

@@ -57,7 +57,10 @@ def test_a_running_fight_is_played_before_the_work(game_state_ctx: GameStateCont
 
     behavior.start(callback=None, parent=None)
 
-    _mock_of(behavior.recovery.fight_behavior).start.assert_called_once()
+    fight_start = _mock_of(behavior.recovery.fight_behavior).start
+    fight_start.assert_called_once()
+    assert fight_start.call_args.kwargs["mode"] == "resumed"
+    assert "ready_when" not in fight_start.call_args.kwargs
     _mock_of(behavior.unload_in_guild_chest_behavior).start.assert_not_called()
 
     game_state_ctx.game_state.fight.in_fight = False

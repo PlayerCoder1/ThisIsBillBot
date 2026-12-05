@@ -117,7 +117,7 @@ class TestDumpScript:
             patch.object(dump_script, "run_ida_script", side_effect=fake_run_ida_script),
             patch.object(dump_script, "run_pipeline"),
             patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
-            patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
         ):
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
 
@@ -160,7 +160,7 @@ class TestDumpScript:
             patch.object(dump_script, "run_ida_script"),
             patch.object(dump_script, "run_pipeline") as run_pipeline_mock,
             patch.object(dump_script, "PINNED_PAIRS_FILE", pinned_pairs_path),
-            patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
             patch.object(dump_script, "_clear_mapping_inputs_before_pipeline") as clear_mock,
         ):
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
@@ -211,7 +211,7 @@ class TestDumpScript:
             patch.object(dump_script, "run_ida_script"),
             patch.object(dump_script, "run_pipeline") as run_pipeline_mock,
             patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
-            patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
             patch.object(dump_script, "_clear_mapping_inputs_before_pipeline") as clear_mock,
         ):
             dump_script.update_protos(use_obf=use_obf)
@@ -248,7 +248,7 @@ class TestDumpScript:
             patch.object(dump_script, "run_ida_script"),
             patch.object(dump_script, "run_pipeline"),
             patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
-            patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
         ):
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
@@ -273,7 +273,7 @@ class TestDumpScript:
             patch.object(dump_script, "run_ida_script") as ida_mock,
             patch.object(dump_script, "run_pipeline"),
             patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
-            patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
         ):
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir, force=True)
@@ -321,7 +321,7 @@ class TestDumpScript:
             patch.object(dump_script, "run_ida_script"),
             patch.object(dump_script, "run_pipeline"),
             patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
-            patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
         ):
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
 
@@ -369,7 +369,7 @@ class TestDumpScript:
                 patch.object(dump_script, "run_ida_script"),
                 patch.object(dump_script, "run_pipeline"),
                 patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
-                patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+                patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
             ):
                 dump_script.update_protos(use_obf=True)
 
@@ -430,7 +430,7 @@ class TestDumpScript:
             patch.object(dump_script, "run_ida_script") as ida_mock,
             patch.object(dump_script, "run_pipeline"),
             patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
-            patch.object(dump_script, "RUNTIME_DATA_FILE", tmp_path / "instancied_msg_infos.json"),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", tmp_path / "captures"),
         ):
             dump_script.update_protos(use_obf=True, obf_dir=obf_dir)
 
@@ -462,14 +462,16 @@ class TestDumpScript:
         assert ida_call_count == 1
 
     def test_clear_mapping_inputs_deletes_runtime_captures(self, tmp_path: Path) -> None:
-        capture = tmp_path / "instancied_msg_infos.json"
+        captures = tmp_path / "captures"
+        captures.mkdir()
+        capture = captures / "batch.json"
         capture.write_text('{"krl": []}', encoding="utf-8")
 
         with (
-            patch.object(dump_script, "RUNTIME_DATA_FILE", capture),
+            patch.object(dump_script, "RUNTIME_CAPTURE_DIR", captures),
             patch.object(dump_script, "PINNED_PAIRS_FILE", tmp_path / "pinned_pairs.json"),
         ):
             dump_script._clear_mapping_inputs_before_pipeline()
 
         assert not capture.exists()
-        assert list(tmp_path.glob("instancied_msg_infos.json.backup.*")) == []
+        assert list(captures.iterdir()) == []

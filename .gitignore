@@ -49,6 +49,7 @@ benchmark_output.png
 *.prof
 humanization.log
 instancied_msg_infos.json
+instancied_msg_infos.batches/
 bid_seller_item_by_uid_by_player_id.json
 *_audit.json
 farm_stats.json

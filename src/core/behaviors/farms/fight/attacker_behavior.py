@@ -150,6 +150,7 @@ class AttackerBehavior(Behavior):
         self.fight_behavior.start(
             callback=self.on_fight_behavior_finish,
             parent=self,
+            mode="solo" if self._party_fighter is None else "multiplayer",
             ready_when=None if self._party_fighter is None else self.game_state.everyone_has_joined,
         )
 
