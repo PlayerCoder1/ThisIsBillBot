@@ -7,6 +7,7 @@ __pycache__/
 env/
 *.log
 venv/
+.pytest*
 .ruff_cache/
 .pytest_cache/
 .mypy_cache/

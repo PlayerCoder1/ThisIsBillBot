@@ -22,6 +22,7 @@ from tests.fixtures.proto_mapper.message_builders import (
 def test_ilp_assignment_respects_runtime_constraints(
     runtime_instances: tuple[dict[str, object], ...],
     expected_pairs: set[tuple[int, int]],
+    runtime_data_store: RuntimeDataStore,
 ) -> None:
     non_obf = DumpCSMessage(
         file_descriptor="GameReflection",
@@ -43,7 +44,7 @@ def test_ilp_assignment_respects_runtime_constraints(
         obf_signature=make_message_signature(
             obf, live_field_keys=frozenset(field.field_key for field in obf.fields)
         ),
-        field_mapping_context=make_field_mapping_context(RuntimeDataStore()),
+        field_mapping_context=make_field_mapping_context(runtime_data_store),
     )
 
     result = solve_field_mapping_ilp(

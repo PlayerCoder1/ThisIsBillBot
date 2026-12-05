@@ -214,11 +214,28 @@ def test_does_not_execute_application_code_or_include_connection_protocol(usage_
     assert requirements == {".game.Event": []}
 
 
-def test_current_bot_contract_is_deterministic_and_includes_nested_usage() -> None:
-    first = generate_auto_mode_mapping_contract()
-    second = generate_auto_mode_mapping_contract()
-    assert first == second
-    requirements = {message.message: message.fields for message in first.messages}
+def test_contract_is_deterministic_across_file_creation_orders(usage_project: tuple[Path, Path]) -> None:
+    source, protos = usage_project
+    consumers = {
+        "first.py": "from bot_usage_fixture_pb2 import Root\nmessage = Root(title='test')\n",
+        "second.py": "from bot_usage_fixture_pb2 import Root\nmessage = Root()\nmessage.child.id = 1\n",
+    }
+    for name, code in consumers.items():
+        (source / name).write_text(code, encoding="utf-8")
+    first = generate_auto_mode_mapping_contract(source_root=source, protos_dir=protos)
+    assert first.messages
+
+    for name in consumers:
+        (source / name).unlink()
+    for name in reversed(consumers):
+        (source / name).write_text(consumers[name], encoding="utf-8")
+
+    assert generate_auto_mode_mapping_contract(source_root=source, protos_dir=protos) == first
+
+
+def test_current_bot_contract_includes_nested_usage() -> None:
+    contract = generate_auto_mode_mapping_contract()
+    requirements = {message.message: message.fields for message in contract.messages}
     prefix = ".com.ankama.dofus.server.game.protocol."
     assert {"agility", "chance", "intelligence", "strength"} <= set(
         requirements[prefix + "character.CharacterCharacteristicUpgradeRequest"]

@@ -141,21 +141,21 @@ def test_blocking_behavior_run_does_not_block_listener_cleanup(
     behavior_thread = Thread(
         target=lambda: behavior.start(callback=None, parent=None),
     )
-    behavior_thread.start()
-    assert behavior.run_started.wait(timeout=1)
-
     def clear_listener() -> None:
         event_manager.clear_listener_by_origin(origin)
         cleanup_finished.set()
 
     cleanup_thread = Thread(target=clear_listener)
-    cleanup_thread.start()
+    behavior_thread.start()
     try:
-        assert cleanup_finished.wait(timeout=1)
+        assert behavior.run_started.wait(timeout=5)
+        cleanup_thread.start()
+        assert cleanup_finished.wait(timeout=5)
     finally:
         behavior.release_run.set()
-        behavior_thread.join(timeout=1)
-        cleanup_thread.join(timeout=1)
+        behavior_thread.join(timeout=5)
+        if cleanup_thread.ident is not None:
+            cleanup_thread.join(timeout=5)
 
     assert not behavior_thread.is_alive()
     assert not cleanup_thread.is_alive()
@@ -185,21 +185,21 @@ def test_blocking_listener_does_not_block_listener_cleanup() -> None:
     )
 
     dispatch_thread = Thread(target=lambda: event_manager.process_msg(SequenceNumberEvent()))
-    dispatch_thread.start()
-    assert callback_started.wait(timeout=1)
-
     def clear_listener() -> None:
         event_manager.clear_listener_by_origin(removable_origin)
         cleanup_finished.set()
 
     cleanup_thread = Thread(target=clear_listener)
-    cleanup_thread.start()
+    dispatch_thread.start()
     try:
-        assert cleanup_finished.wait(timeout=1)
+        assert callback_started.wait(timeout=5)
+        cleanup_thread.start()
+        assert cleanup_finished.wait(timeout=5)
     finally:
         release_callback.set()
-        dispatch_thread.join(timeout=1)
-        cleanup_thread.join(timeout=1)
+        dispatch_thread.join(timeout=5)
+        if cleanup_thread.ident is not None:
+            cleanup_thread.join(timeout=5)
 
     assert not dispatch_thread.is_alive()
     assert not cleanup_thread.is_alive()

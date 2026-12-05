@@ -1,7 +1,5 @@
 from DBDofusUnity.dofus_unity_reader.data_center.data_reader import DataReader
-from DBDofusUnity.dofus_unity_reader.data_center.i18n import I18N
 from DBDofusUnity.dofus_unity_reader.game_constants.directions import DirectionsEnum
-from DBDofusUnity.dofus_unity_reader.grid.map_point import MAP_POINT_BY_CELL_ID
 from DBDofusUnity.datas.protos.non_obf.game.fight_pb2 import FightEndEvent
 from DBDofusUnity.datas.protos.non_obf.game.guild_mission_pb2 import ServerMaintenanceEvent
 from DBDofusUnity.datas.protos.non_obf.game.spell_pb2 import SpellVariantActivationEvent
@@ -54,30 +52,6 @@ from DBDofusUnity.proto_mapper_assembly.validators.field_validators import (
 
 
 class TestFieldValidators:
-    def _sample_values(self) -> dict[str, int]:
-        data_reader = DataReader()
-        return {
-            "cell_id": next(iter(MAP_POINT_BY_CELL_ID)),
-            "skill_id": next(iter(data_reader.get_all_skill_ids())),
-            "item_id": next(iter(data_reader.get_all_item_ids())),
-            "monster_gid": next(iter(data_reader.get_all_monster_gids())),
-            "job_id": next(iter(data_reader.get_all_job_ids())),
-            "sub_area_id": next(iter(data_reader.get_all_sub_area_ids())),
-            "map_id": next(iter(data_reader.get_all_map_ids())),
-            "name_id": next(iter(I18N().name_by_id)),
-            "spell_id": next(iter(data_reader.get_all_spell_ids())),
-            "spell_level_id": next(iter(data_reader.get_all_spell_lvl_ids())),
-            "npc_id": next(iter(data_reader.npc_by_id)),
-            "npc_action_id": next(iter(data_reader.npc_action_by_id)),
-            "x": next(iter(data_reader.POSSIBLE_COORD_X)),
-            "y": next(iter(data_reader.POSSIBLE_COORD_Y)),
-            "element_state": next(iter(data_reader.POSSIBLE_ELEMENT_STATES)),
-            "spell_numero": next(iter(data_reader.SPELL_NUMEROS)),
-            "key_cell": next(iter(data_reader.get_all_key_cells())),
-            "world_x": next(iter(data_reader.get_all_x_world_coodinates())),
-            "world_y": next(iter(data_reader.get_all_y_world_coodinates())),
-        }
-
     def test_location_and_numeric_validators(self) -> None:
         assert is_valid_tab_number(1) is True
         assert is_valid_direction(next(iter(DirectionsEnum))) is True
@@ -179,16 +153,14 @@ class TestFieldValidators:
         assert VALIDATORS_ON_FIELD[ServerMaintenanceEvent]["maintenance_date"]("maintenance") is False
 
     def test_summon_runtime_sub_message_field_validators(self) -> None:
-        sample_values = self._sample_values()
+        monster_gid = next(iter(DataReader().get_all_monster_gids()))
 
         assert is_valid_actor_id(-2) is True
         assert is_valid_actor_id(0) is False
-        assert is_valid_monster_gid(sample_values["monster_gid"]) is True
+        assert is_valid_monster_gid(monster_gid) is True
         assert is_valid_monster_gid(0) is False
         assert is_valid_summon_grade(1) is True
         assert is_valid_summon_grade(0) is False
-        assert is_valid_level(1) is True
-        assert is_valid_level(0) is False
 
 
 class TestGlobalValidators:

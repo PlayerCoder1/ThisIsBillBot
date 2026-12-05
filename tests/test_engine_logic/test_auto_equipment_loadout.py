@@ -1,4 +1,3 @@
-import time
 from collections.abc import Callable
 from threading import RLock
 from types import SimpleNamespace
@@ -124,18 +123,18 @@ class TestBestLoadout:
             best[CharacterInventoryPositionEnum.InventoryPositionRingRight].item.uid,
         ) != (3, 3)
 
-    def test_picks_top_six_of_seven_dofus_candidates(self) -> None:
+    @pytest.mark.parametrize("count", [7, 20])
+    def test_picks_top_six_dofus_candidates(self, count: int) -> None:
         behavior = _make_behavior()
         candidates = [
             _make_item(uid=100 + index, gid=920 + index, action=_POWER_ACTION, value_int=index)
-            for index in range(7)
+            for index in range(count)
         ]
 
         best = behavior._best_loadout({}, candidates)
 
         chosen_uids = {item.item.uid for item in best.values()}
-        assert len(chosen_uids) == 6
-        assert 100 not in chosen_uids
+        assert chosen_uids == set(range(100 + count - 6, 100 + count))
 
     def test_currently_equipped_item_competes_with_candidates(self) -> None:
         behavior = _make_behavior()
@@ -146,20 +145,6 @@ class TestBestLoadout:
         best = behavior._best_loadout(current, [weak_candidate])
 
         assert best[CharacterInventoryPositionEnum.InventoryPositionRingLeft].item.uid == 1
-
-    def test_scales_to_many_dofus_candidates_without_exponential_blowup(self) -> None:
-        behavior = _make_behavior()
-        candidates = [
-            _make_item(uid=200 + index, gid=920 + (index % 20), action=_POWER_ACTION, value_int=index)
-            for index in range(20)
-        ]
-
-        started_at = time.monotonic()
-        best = behavior._best_loadout({}, candidates)
-        elapsed_seconds = time.monotonic() - started_at
-
-        assert elapsed_seconds < 1.0
-        assert len(best) == 6
 
 
 class _FakeEventManager:

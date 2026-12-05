@@ -48,7 +48,9 @@ from DBDofusUnity.proto_mapper_assembly.runtime.runtime_store import RuntimeData
 
 
 class TestMatchResultFieldMapping:
-    def test_field_mapping_output_uses_canonical_proto_field_names(self) -> None:
+    def test_field_mapping_output_uses_canonical_proto_field_names(
+        self, runtime_data_store: RuntimeDataStore
+    ) -> None:
         non_obf_message = DumpCSMessage(
             file_descriptor="GameReflection",
             name="SellingConditions",
@@ -88,7 +90,7 @@ class TestMatchResultFieldMapping:
                 "Com.Ankama.Dofus.Server.Game.Protocol.Exchange.SellingConditions": non_obf_message
             },
             obf_messages_by_cls={"jfz": obf_message},
-            field_mapping_context=make_field_mapping_context(RuntimeDataStore()),
+            field_mapping_context=make_field_mapping_context(runtime_data_store),
             pinned_pair=PinnedPair(
                 obf="jfz",
                 non_obf="Com.Ankama.Dofus.Server.Game.Protocol.Exchange.SellingConditions",
@@ -265,7 +267,9 @@ class TestMatchResultFieldMapping:
             "flrg": {"object": 1.0},
         }
 
-    def test_prefers_exact_verified_field_mapping_over_parent_verified_mapping(self) -> None:
+    def test_prefers_exact_verified_field_mapping_over_parent_verified_mapping(
+        self, runtime_data_store: RuntimeDataStore
+    ) -> None:
         parent_message = DumpCSMessage(
             file_descriptor="GameReflection",
             name="GameActionFightEvent",
@@ -308,7 +312,7 @@ class TestMatchResultFieldMapping:
                 "GameActionFightEvent.Types.SpellRemove": child_message,
             },
             obf_messages_by_cls={"ixc.SpellRemove": obf_signature.dump_cs_msg},
-            field_mapping_context=make_field_mapping_context(RuntimeDataStore()),
+            field_mapping_context=make_field_mapping_context(runtime_data_store),
             pinned_pair=PinnedPair(
                 obf="ixc.SpellRemove",
                 non_obf="GameActionFightEvent.Types.SpellRemove",
@@ -318,7 +322,9 @@ class TestMatchResultFieldMapping:
 
         assert result.field_mapping == {"firs": "target_id"}
 
-    def test_uses_child_type_resolution_for_child_discovery(self) -> None:
+    def test_uses_child_type_resolution_for_child_discovery(
+        self, runtime_data_store: RuntimeDataStore
+    ) -> None:
         nested_child_message = DumpCSMessage(
             file_descriptor="GameReflection",
             name="SpellCast",
@@ -369,7 +375,7 @@ class TestMatchResultFieldMapping:
             ),
             non_obf_messages_by_cls=build_message_lookup([current_message, nested_child_message]),
             obf_messages_by_cls=build_message_lookup([obf_current_message, obf_nested_child_message]),
-            field_mapping_context=make_field_mapping_context(RuntimeDataStore()),
+            field_mapping_context=make_field_mapping_context(runtime_data_store),
             non_obf_type_index={"SpellCast": (nested_child_message,)},
             obf_type_index={"nsi": (obf_nested_child_message,)},
         )
@@ -380,7 +386,9 @@ class TestMatchResultFieldMapping:
         assert result.discovered_message_matches[0].non_obf_message_cls == "TargetedAbility.Types.SpellCast"
         assert result.discovered_message_matches[0].reason == "field_mapping_child"
 
-    def test_falls_back_to_declared_signatures_when_access_signatures_are_missing(self) -> None:
+    def test_falls_back_to_declared_signatures_when_access_signatures_are_missing(
+        self, runtime_data_store: RuntimeDataStore
+    ) -> None:
         non_obf_message = DumpCSMessage(
             file_descriptor="ChatReflection",
             name="Message",
@@ -416,7 +424,7 @@ class TestMatchResultFieldMapping:
             [non_obf_signature],
             obf_messages_by_cls=build_message_lookup([obf_message]),
             non_obf_messages_by_cls=build_message_lookup([non_obf_message]),
-            runtime_data_store=RuntimeDataStore(),
+            runtime_data_store=runtime_data_store,
             pinned_pairs_config=build_verified_mapping(),
             capture_sequence_hints_config=CaptureSequenceHintsConfig(sequences=()),
             signature_overrides_by_non_obf_cls={},
@@ -428,7 +436,9 @@ class TestMatchResultFieldMapping:
 
         assert result[0].field_mapping == {"faaa": "first", "faab": "second"}
 
-    def test_skips_incompatible_declared_fields_in_fallback(self) -> None:
+    def test_skips_incompatible_declared_fields_in_fallback(
+        self, runtime_data_store: RuntimeDataStore
+    ) -> None:
         non_obf_message = DumpCSMessage(
             file_descriptor="ChatReflection",
             name="Message",
@@ -464,7 +474,7 @@ class TestMatchResultFieldMapping:
             [non_obf_signature],
             obf_messages_by_cls=build_message_lookup([obf_message]),
             non_obf_messages_by_cls=build_message_lookup([non_obf_message]),
-            runtime_data_store=RuntimeDataStore(),
+            runtime_data_store=runtime_data_store,
             pinned_pairs_config=build_verified_mapping(),
             capture_sequence_hints_config=CaptureSequenceHintsConfig(sequences=()),
             signature_overrides_by_non_obf_cls={},
@@ -476,7 +486,7 @@ class TestMatchResultFieldMapping:
 
         assert result == ()
 
-    def test_maps_declared_obf_fields_without_live_access(self) -> None:
+    def test_maps_declared_obf_fields_without_live_access(self, runtime_data_store: RuntimeDataStore) -> None:
         non_obf_message = DumpCSMessage(
             file_descriptor="ChatReflection",
             name="Message",
@@ -528,7 +538,7 @@ class TestMatchResultFieldMapping:
             [non_obf_signature],
             obf_messages_by_cls=build_message_lookup([obf_message]),
             non_obf_messages_by_cls=build_message_lookup([non_obf_message]),
-            runtime_data_store=RuntimeDataStore(),
+            runtime_data_store=runtime_data_store,
             pinned_pairs_config=build_verified_mapping(),
             capture_sequence_hints_config=CaptureSequenceHintsConfig(sequences=()),
             signature_overrides_by_non_obf_cls={},
@@ -544,7 +554,9 @@ class TestMatchResultFieldMapping:
             "fgvp": "instantiate_map_id",
         }
 
-    def test_runtime_driven_mapping_does_not_depend_on_dump_field_order(self) -> None:
+    def test_runtime_driven_mapping_does_not_depend_on_dump_field_order(
+        self, runtime_data_store: RuntimeDataStore
+    ) -> None:
         non_obf_message = DumpCSMessage(
             file_descriptor="ChatReflection",
             name="Message",
@@ -602,7 +614,7 @@ class TestMatchResultFieldMapping:
             [non_obf_signature],
             obf_messages_by_cls=build_message_lookup([obf_message]),
             non_obf_messages_by_cls=build_message_lookup([non_obf_message]),
-            runtime_data_store=RuntimeDataStore(),
+            runtime_data_store=runtime_data_store,
             pinned_pairs_config=build_verified_mapping(),
             capture_sequence_hints_config=CaptureSequenceHintsConfig(sequences=()),
             signature_overrides_by_non_obf_cls={},

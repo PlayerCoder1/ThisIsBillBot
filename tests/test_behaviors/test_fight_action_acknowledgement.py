@@ -1,5 +1,6 @@
 from collections.abc import Callable
-from threading import Event, Thread
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from typing import cast
 from unittest.mock import MagicMock
 
@@ -206,32 +207,32 @@ class TestFightActionAcknowledgement:
         random_farm_behavior.map_ids = {123}
         random_farm_behavior.get_additional_weight_by_map_id = lambda map_id: 0
         original_path = [edge]
-        random_farm_behavior.edge_path = original_path
-        original_path.clear()
-
-        with random_farm_module.PATH_LOCK:
-            published_path = random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER[(1, 10)]
-        assert published_path == (edge,)
-
         competing_key = (1, 20)
+        try:
+            random_farm_behavior.edge_path = original_path
+            original_path.clear()
 
-        def update_competing_path() -> None:
-            for iteration in range(2_000):
-                with random_farm_module.PATH_LOCK:
-                    if iteration % 2 == 0:
-                        random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER[competing_key] = (edge,)
-                    else:
-                        random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER.pop(competing_key, None)
+            with random_farm_module.PATH_LOCK:
+                published_path = random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER[(1, 10)]
+            assert published_path == (edge,)
 
-        writer_thread = Thread(target=update_competing_path)
-        writer_thread.start()
-        for _weight_calculation_index in range(2_000):
-            random_farm_behavior.get_weight_edge(edge)
-        writer_thread.join()
+            def update_competing_path() -> None:
+                for iteration in range(2_000):
+                    with random_farm_module.PATH_LOCK:
+                        if iteration % 2 == 0:
+                            random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER[competing_key] = (edge,)
+                        else:
+                            random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER.pop(competing_key, None)
 
-        with random_farm_module.PATH_LOCK:
-            random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER.pop(competing_key, None)
-        random_farm_behavior.edge_path = None
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                writer = executor.submit(update_competing_path)
+                for _ in range(2_000):
+                    random_farm_behavior.get_weight_edge(edge)
+                writer.result()
+        finally:
+            with random_farm_module.PATH_LOCK:
+                random_farm_module.EDGE_PATH_BY_SERVER_AND_CHARACTER.pop(competing_key, None)
+            random_farm_behavior.edge_path = None
 
     def test_fight_movement_stops_when_player_dies_before_late_ack(
         self, game_state_ctx: GameStateContext
@@ -554,3 +555,49 @@ class TestFightActionAcknowledgement:
         assert not any(isinstance(sent_message, MapMovementRequest) for sent_message in sent_messages)
         assert fight_movement_behavior.state == BehaviorState.STOPPED
         assert map_move_behavior.state == BehaviorState.STOPPED
+
+
+@pytest.mark.parametrize("reached_cast_cell", [True, False])
+def test_fight_turn_casts_only_from_planned_cell(
+    game_state_ctx: GameStateContext, monkeypatch: pytest.MonkeyPatch, reached_cast_cell: bool
+) -> None:
+    state = game_state_ctx.game_state
+    set_game_state(state, player_cell_id=344, enemy_cell_ids=[347])
+    state.fight.in_fight = True
+    destination = MapPoint.from_cell_id(346)
+    target = MapPoint.from_cell_id(347)
+    movement = MagicMock(spec=FightMovementBehavior)
+    movement.find_path_to_cell.return_value = _make_fight_move_path(344, 346)
+    spell = MagicMock(spec=FightSpellBehavior)
+    attacks = MagicMock(spec=type(game_state_ctx.attacker))
+    attacks.find_best_attack_from_mp.return_value = (destination, MagicMock(spec=SpellLevelsRootItem, spellId=42), target)
+    abilities = MagicMock(spec=type(game_state_ctx.breed_ability_selector))
+    abilities.get_reserved_ap.return_value = 0
+    abilities.find_urgent_support_action.return_value = None
+    behavior = FightTurnBehavior(
+        _logger=game_state_ctx.logger,
+        game_state=state,
+        event_manager=_make_event_manager(game_state_ctx),
+        fight_movement_behavior=movement,
+        fight_spell_behavior=spell,
+        attack_selector=attacks,
+        breed_ability_selector=abilities,
+    )
+    monkeypatch.setattr(behavior, "run_timer", lambda _, callback: callback())
+
+    try:
+        behavior.start(callback=None, parent=None)
+        movement.start.assert_called_once()
+        spell.start.assert_not_called()
+        callback = movement.start.call_args.kwargs["callback"]
+        _set_player_cell(state, 346 if reached_cast_cell else 345)
+        callback(None)
+        if reached_cast_cell:
+            spell.start.assert_called_once()
+            assert spell.start.call_args.kwargs["spell_id"] == 42
+            assert spell.start.call_args.kwargs["target_mp"] == target
+        else:
+            spell.start.assert_not_called()
+            assert movement.start.call_count == 2
+    finally:
+        behavior.stop()

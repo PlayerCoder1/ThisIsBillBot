@@ -1,4 +1,4 @@
-import random
+from random import Random
 from collections.abc import Callable
 from math import sqrt
 from threading import Event
@@ -255,7 +255,7 @@ def test_cancel_behavior_moves_to_a_lateral_destination_before_the_final_destina
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
 
-    random.seed(0)
+    monkeypatch.setattr("src.core.behaviors.movements.map_movement_cancel_behavior.random", Random(0))
     game_state = game_state_ctx.game_state
     start_map_point = MapPoint.from_cell_id(301)
     final_map_point = MapPoint.from_cell_id(135)

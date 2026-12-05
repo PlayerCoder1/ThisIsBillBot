@@ -1,10 +1,11 @@
+import socket
+from ipaddress import ip_address
+
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from threading import Timer
-from typing import Any, Protocol, cast
 
 import pytest
-import requests
 from PyQt6.QtCore import QCoreApplication
 
 from ankama_launcher_emulator.interfaces.credentials import StoredApiKey
@@ -25,10 +26,6 @@ from tests.fixtures.bot_runtime import make_behavior_coordinator, make_bot_sched
 from tests.fixtures.game_state import GameStateContext, make_game_state_ctx
 from tests.fixtures.storage import make_guild_chest_storage
 from utils.singleton import Singleton
-
-
-class _PreparedRequest(Protocol):
-    url: str | None
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -71,28 +68,67 @@ def user_activity_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Itera
         service.close()
 
 
+def _require_loopback(host: str | bytes | None) -> None:
+    if host is None:
+        return
+    if isinstance(host, bytes):
+        host = host.decode("ascii")
+    if host.lower().rstrip(".") == "localhost":
+        return
+    try:
+        if ip_address(host).is_loopback:
+            return
+    except ValueError:
+        pass
+    pytest.fail("Tests must mock external network calls")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _block_external_network() -> Iterator[None]:
+    getaddrinfo = socket.getaddrinfo
+    connect = socket.socket.connect
+    connect_ex = socket.socket.connect_ex
+
+    def resolve(host, *args, **kwargs):
+        _require_loopback(host)
+        return getaddrinfo(host, *args, **kwargs)
+
+    def connect_local(sock, address):
+        if isinstance(address, tuple):
+            _require_loopback(address[0])
+        return connect(sock, address)
+
+    def connect_local_ex(sock, address):
+        if isinstance(address, tuple):
+            _require_loopback(address[0])
+        return connect_ex(sock, address)
+
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setattr(socket, "getaddrinfo", resolve)
+        monkeypatch.setattr(socket.socket, "connect", connect_local)
+        monkeypatch.setattr(socket.socket, "connect_ex", connect_local_ex)
+        yield
+
+
 @pytest.fixture(autouse=True)
-def _block_smailpro_network(monkeypatch: pytest.MonkeyPatch) -> None:
-    original_send = cast(Callable[..., requests.Response], getattr(requests.Session, "send"))
-
-    def send(session: requests.Session, request: _PreparedRequest, **kwargs: Any) -> requests.Response:
-        if request.url is not None and request.url.startswith("https://app.sonjj.com/"):
-            raise AssertionError("Tests must mock SmailPro requests; live API calls consume credits")
-        return original_send(session, request, **kwargs)
-
-    monkeypatch.setattr(requests.Session, "send", send)
-
-
-@pytest.fixture(autouse=True)
-def _daemonize_event_listener_timers(monkeypatch: pytest.MonkeyPatch) -> None:
+def _cleanup_event_listener_timers(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    timers: list[Timer] = []
     timer_type = event_listener.Timer
 
     def create_timer(interval: float, function: Callable[[], None]) -> Timer:
         timer = timer_type(interval=interval, function=function)
         timer.daemon = True
+        timers.append(timer)
         return timer
 
     monkeypatch.setattr(event_listener, "Timer", create_timer)
+    yield
+    for timer in timers:
+        timer.cancel()
+    for timer in timers:
+        if timer.is_alive():
+            timer.join(timeout=5)
+            assert not timer.is_alive(), "Listener timer did not stop during teardown"
 
 
 @pytest.fixture(autouse=True)

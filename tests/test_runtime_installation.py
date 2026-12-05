@@ -17,22 +17,22 @@ from src.services.background import Worker
 from utils import project_paths, runtime_support
 
 
-@pytest.mark.parametrize("platform", ["linux"])
 @pytest.mark.parametrize("package", ["src", "DBDofusUnity", "ankama_launcher_emulator"])
-def test_packages_reject_non_windows_before_loading_dependencies(platform: str, package: str) -> None:
+def test_packages_reject_non_windows_before_loading_dependencies(package: str) -> None:
     result = subprocess.run(
         [
             sys.executable,
             "-c",
             "import sys; sys.path.insert(0, 'AnkamaLauncherEmulator'); "
             "sys.platform = sys.argv[1]; __import__(sys.argv[2])",
-            platform,
+            "linux",
             package,
         ],
         cwd=Path(__file__).parents[1],
         capture_output=True,
         text=True,
         check=False,
+        timeout=30,
     )
     assert result.returncode != 0
     assert "RuntimeError: This program requires Windows." in result.stderr
