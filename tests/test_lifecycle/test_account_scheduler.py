@@ -73,6 +73,18 @@ def test_account_automation_setting_stops_authentication_and_registration() -> N
     _mock(scheduler.bot_storage_controller.get_accounts_needing_auth).assert_not_called()
 
 
+def test_league_match_defers_account_automation() -> None:
+    scheduler = _scheduler({"B": _profile("B")}, accounts_needing_auth=[_bot_record("a@example.com", "B")])
+
+    with (
+        patch.object(SettingsService, "get", return_value=GlobalSettings(enable_account_automation=True)),
+        patch("psutil.process_iter", return_value=[Mock(info={"name": "LEAGUE OF LEGENDS.EXE"})]),
+    ):
+        assert scheduler._next_operation(0) is None
+
+    _mock(scheduler.bot_storage_controller.get_accounts_needing_auth).assert_not_called()
+
+
 def test_missing_sonji_key_does_not_schedule_registration_without_email() -> None:
     scheduler = _scheduler({"B": _profile("B")})
     mail_accounts = MagicMock()
@@ -83,6 +95,7 @@ def test_missing_sonji_key_does_not_schedule_registration_without_email() -> Non
         patch("src.core.bot.lifecycle.account_scheduler.MailAccountController", return_value=mail_accounts),
         patch.object(SettingsService, "sonji_api_key", return_value=None),
         patch.object(SettingsService, "get", return_value=GlobalSettings(enable_account_automation=True)),
+        patch("psutil.process_iter", return_value=[Mock(info={"name": "LeagueClient.exe"})]),
     ):
         assert scheduler._next_operation(0) is None
 
@@ -97,6 +110,7 @@ def test_stored_email_schedules_registration_without_sonji_key() -> None:
         patch("src.core.bot.lifecycle.account_scheduler.MailAccountController", return_value=mail_accounts),
         patch.object(SettingsService, "sonji_api_key", return_value=None),
         patch.object(SettingsService, "get", return_value=GlobalSettings(enable_account_automation=True)),
+        patch("psutil.process_iter", return_value=[Mock(info={"name": "LeagueClient.exe"})]),
     ):
         assert scheduler._next_operation(0) == _RegisterOp("B", "B")
 
@@ -112,6 +126,7 @@ def test_pending_account_is_authenticated_before_registration() -> None:
     with (
         patch("src.core.bot.lifecycle.account_scheduler.MailAccountController", return_value=mail_accounts),
         patch.object(SettingsService, "get", return_value=GlobalSettings(enable_account_automation=True)),
+        patch("psutil.process_iter", return_value=[Mock(info={"name": "LeagueClient.exe"})]),
     ):
         assert scheduler._next_operation(0) == _AuthOp("pending@example.com", "B", "B")
 

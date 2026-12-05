@@ -1,3 +1,4 @@
+import asyncio
 import shutil
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -11,6 +12,7 @@ from ankama_launcher_emulator.consts import DEBUG_TRACES_DIR
 from utils.runtime_support import RuntimeSetupError, configure_browser_path
 from src.services.install_validation import browser_repair_message
 from utils.project_paths import IS_PACKAGED
+from utils.windows import is_league_match_running
 
 BROWSER_ARGS = ["--no-sandbox", "--disable-blink-features=AutomationControlled", "--window-position=0,0"]
 _TRACE_RETENTION_DAYS = 7
@@ -64,6 +66,9 @@ async def launch_browser_context(
     proxy_url: str | None,
     headless: bool = True,
 ) -> AsyncGenerator[BrowserContext, None]:
+    while not headless and is_league_match_running():
+        await asyncio.sleep(5)
+
     configure_browser_path()
     trace_directory = None if IS_PACKAGED else _trace_directory()
     proxy_settings = _playwright_proxy_settings(proxy_url)

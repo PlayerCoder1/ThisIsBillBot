@@ -35,6 +35,7 @@ from src.controller.settings import SettingsService
 from src.core.bot.lifecycle.operation_pool import OperationPool
 from src.services.user_activity import UserActivityService
 from utils.runtime_support import RuntimeSetupError, error_message
+from utils.windows import is_league_match_running
 
 logger = logging.getLogger()
 
@@ -107,7 +108,7 @@ class AccountScheduler:
                 UserActivityService().record("error", message)
 
     def _next_operation(self, now: float) -> PendingOperation | None:
-        if not SettingsService().get().enable_account_automation:
+        if not SettingsService().get().enable_account_automation or is_league_match_running():
             return None
         profiles_by_letter = self.schedule_profile_controller.get_all_profiles()
         available_accounts = self.bot_storage_controller.get_accounts_needing_auth()

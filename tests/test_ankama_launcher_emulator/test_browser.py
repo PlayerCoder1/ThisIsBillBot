@@ -11,6 +11,23 @@ from ankama_launcher_emulator.web._client import (
 
 
 class TestLaunchBrowserContext(IsolatedAsyncioTestCase):
+    async def test_visible_browser_waits_until_league_match_closes(self) -> None:
+        playwright, _, _, playwright_context = _browser_launch_fakes()
+
+        async def wait_for_match(_: float) -> None:
+            playwright.chromium.launch.assert_not_awaited()
+
+        with (
+            patch.object(browser_module, "is_league_match_running", side_effect=[True, False]),
+            patch.object(browser_module.asyncio, "sleep", side_effect=wait_for_match) as sleep,
+            patch.object(browser_module, "async_playwright", return_value=playwright_context),
+            patch.object(browser_module, "IS_PACKAGED", True),
+        ):
+            async with browser_module.launch_browser_context(proxy_url=None, headless=False):
+                playwright.chromium.launch.assert_awaited_once()
+
+        sleep.assert_awaited_once()
+
     async def test_missing_browser_is_actionable(self) -> None:
         playwright, _, _, playwright_context = _browser_launch_fakes()
         playwright.chromium.launch.side_effect = browser_module.Error("Executable doesn't exist")
@@ -77,10 +94,12 @@ class TestLaunchBrowserContext(IsolatedAsyncioTestCase):
             patch.object(browser_module, "async_playwright", return_value=playwright_context),
             patch.object(browser_module, "IS_PACKAGED", True),
             patch.object(browser_module, "_trace_directory") as trace_directory,
+            patch.object(browser_module, "is_league_match_running", return_value=True) as league_running,
         ):
             async with browser_module.launch_browser_context(proxy_url=None):
                 pass
 
+        league_running.assert_not_called()
         trace_directory.assert_not_called()
         playwright.chromium.launch.assert_awaited_once_with(
             traces_dir=None,
