@@ -1,6 +1,6 @@
 import asyncio
 import logging
-import random
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -16,11 +16,12 @@ from ankama_launcher_emulator.utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )
+from ankama_launcher_emulator.utils.email_address import has_valid_email_format
 from ankama_launcher_emulator.utils.internet import raise_for_status_with_content
 from ankama_launcher_emulator.web._client.mail_providers.manual import (
     extract_confirmation_code,
 )
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
@@ -31,25 +32,52 @@ SMAILPRO_INITIAL_DELAY_SECONDS = 15.0
 SMAILPRO_POLL_INTERVAL_SECONDS = 15.0
 SMAILPRO_REQUEST_TIMEOUT_SECONDS = 15.0
 SMAILPRO_OUTLOOK_DISABLE_DURATION = timedelta(days=1)
+SMAILPRO_MAILBOX_PAGE_LIMIT = 3
 
-RandomMailboxKind = Literal["gmail", "outlook"]
-_RANDOM_MAILBOX_PATH: dict[RandomMailboxKind, str] = {"gmail": "temp_gmail", "outlook": "temp_outlook"}
+MailboxKind = Literal["gmail", "outlook"]
+_MAILBOX_PATH: dict[MailboxKind, str] = {"gmail": "temp_gmail", "outlook": "temp_outlook"}
 
 
 @dataclass(frozen=True)
 class SmailProSettings:
     api_key: str
     email: str
-    kind: RandomMailboxKind
+    kind: MailboxKind
     timestamp: int
     consumed_message_ids: frozenset[str] = frozenset()
     mark_message_consumed: Callable[[str], None] | None = None
 
 
-class RandomMailboxResponse(BaseModel):
+class GmailMailbox(BaseModel):
     email: str
     timestamp: int
-    type: Literal["real", "alias"]
+
+
+class OutlookMailbox(BaseModel):
+    emails: list[str]
+    timestamp: int
+
+
+class MailboxPagination(BaseModel):
+    total_pages: int
+
+
+class GmailMailboxPage(BaseModel):
+    data: list[GmailMailbox]
+    pagination: MailboxPagination
+
+
+class OutlookMailboxPage(BaseModel):
+    data: list[OutlookMailbox]
+    pagination: MailboxPagination
+
+
+class SmailProMailboxAttemptsExhausted(ValueError):
+    pass
+
+
+class SmailProMailboxListError(RuntimeError):
+    pass
 
 
 class OutlookDisableState(BaseModel):
@@ -97,24 +125,63 @@ def _session(api_key: str) -> requests.Session:
     return session
 
 
-def generate_random_mailbox(api_key: str, kind: RandomMailboxKind) -> tuple[str, int]:
-    response = _session(api_key).get(
-        f"{SMAILPRO_BASE_URL}/v1/{_RANDOM_MAILBOX_PATH[kind]}/random",
-        params={"type": "real"},
+def has_separated_mailbox_name(email: str) -> bool:
+    local_part, separator, domain = email.partition("@")
+    return bool(separator and domain and re.search(r"[a-z][._-][a-z]", local_part, re.IGNORECASE))
+
+
+def _list_mailbox_page(
+    session: requests.Session, kind: MailboxKind, page: int
+) -> tuple[list[tuple[str, int]], int]:
+    response = session.get(
+        f"{SMAILPRO_BASE_URL}/v1/{_MAILBOX_PATH[kind]}/list",
+        params={"type": "real", "page": page, "limit": 100 if kind == "gmail" else 10},
         timeout=SMAILPRO_REQUEST_TIMEOUT_SECONDS,
     )
-    body: dict[str, Any] = raise_for_status_with_content(response)
-    mailbox = RandomMailboxResponse.model_validate(body)
-    logger.debug("[SmailPro] Minted %s mailbox %s (timestamp=%s)", kind, mailbox.email, mailbox.timestamp)
-    return mailbox.email, mailbox.timestamp
-
-
-def generate_random_mailbox_settings(api_key: str) -> SmailProSettings:
-    kind: RandomMailboxKind = (
-        "gmail" if is_outlook_generation_disabled() else random.choice(("gmail", "outlook"))
+    body = raise_for_status_with_content(response)
+    if kind == "gmail":
+        gmail = GmailMailboxPage.model_validate(body)
+        return [(entry.email, entry.timestamp) for entry in gmail.data], gmail.pagination.total_pages
+    outlook = OutlookMailboxPage.model_validate(body)
+    return (
+        [(email, entry.timestamp) for entry in outlook.data for email in entry.emails],
+        outlook.pagination.total_pages,
     )
-    email, timestamp = generate_random_mailbox(api_key, kind)
-    return SmailProSettings(api_key=api_key, email=email, kind=kind, timestamp=timestamp)
+
+
+def list_available_mailboxes(api_key: str, known_emails: set[str]) -> list[SmailProSettings]:
+    seen = {email.casefold() for email in known_emails}
+    kinds: tuple[MailboxKind, ...] = ("gmail",) if is_outlook_generation_disabled() else ("gmail", "outlook")
+    available: list[SmailProSettings] = []
+    received_page = False
+    with _session(api_key) as session:
+        for kind in kinds:
+            for page in range(1, SMAILPRO_MAILBOX_PAGE_LIMIT + 1):
+                try:
+                    entries, total_pages = _list_mailbox_page(session, kind, page)
+                except (requests.RequestException, ValidationError) as error:
+                    if (
+                        kind == "outlook"
+                        and isinstance(error, HaapiHttpError)
+                        and is_outlook_token_refresh_failure(error)
+                    ):
+                        disable_outlook_generation()
+                    logger.warning("[SmailPro] Could not list %s mailboxes (%s)", kind, type(error).__name__)
+                    break
+                received_page = True
+                before = len(available)
+                for email, timestamp in entries:
+                    key = email.casefold()
+                    if key in seen or timestamp <= 0 or not has_valid_email_format(email):
+                        continue
+                    if has_separated_mailbox_name(email):
+                        available.append(SmailProSettings(api_key, email, kind, timestamp))
+                        seen.add(key)
+                if len(available) > before or page >= total_pages:
+                    break
+    if not received_page:
+        raise SmailProMailboxListError("SmailPro returned no valid mailbox list from any active provider.")
+    return available
 
 
 class SmailProMailProvider:
@@ -171,7 +238,7 @@ class SmailProMailProvider:
 
     def _inbox_messages(self) -> list[dict[str, Any]]:
         response = self._session.get(
-            f"{SMAILPRO_BASE_URL}/v1/{_RANDOM_MAILBOX_PATH[self._settings.kind]}/inbox",
+            f"{SMAILPRO_BASE_URL}/v1/{_MAILBOX_PATH[self._settings.kind]}/inbox",
             params={"email": self._settings.email, "timestamp": self._settings.timestamp},
             timeout=SMAILPRO_REQUEST_TIMEOUT_SECONDS,
         )
@@ -188,7 +255,7 @@ class SmailProMailProvider:
 
     def _fetch_message_body(self, mid: str) -> str | None:
         response = self._session.get(
-            f"{SMAILPRO_BASE_URL}/v1/{_RANDOM_MAILBOX_PATH[self._settings.kind]}/message",
+            f"{SMAILPRO_BASE_URL}/v1/{_MAILBOX_PATH[self._settings.kind]}/message",
             params={"email": self._settings.email, "mid": mid},
             timeout=SMAILPRO_REQUEST_TIMEOUT_SECONDS,
         )

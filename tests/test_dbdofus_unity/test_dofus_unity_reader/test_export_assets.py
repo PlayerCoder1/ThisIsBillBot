@@ -9,8 +9,6 @@ from PIL import Image
 from scripts.data import export_assets
 
 
-# C:/Users/Valentin/AppData/Local/Ankama/Dofus-dofus3/Dofus_Data/StreamingAssets/Content/Picto/Items
-
 @pytest.fixture
 def text_environment(monkeypatch: pytest.MonkeyPatch) -> Mock:
     asset = SimpleNamespace(name="CAB-test")
@@ -26,16 +24,17 @@ def text_environment(monkeypatch: pytest.MonkeyPatch) -> Mock:
     return obj
 
 
-def test_export_preserves_textasset_bytes_and_sanitizes_names(
-    tmp_path: Path, text_environment: Mock
-) -> None:
+def test_export_preserves_textasset_bytes_and_sanitizes_names(tmp_path: Path, text_environment: Mock) -> None:
     destination = tmp_path / "export"
     report = export_assets.export_asset_bundle(tmp_path / "source.bundle", destination, game_dir=tmp_path)
 
     assert report.issues == []
     assert report.objects[0].name == "../../CON"
     assert (destination / "asset_0/TextAsset/.._.._CON.bytes").read_bytes() == b"\x00\xff\x80Dofus"
-    assert msgspec.json.decode((destination / "index.json").read_bytes(), type=export_assets.BundleExport) == report
+    assert (
+        msgspec.json.decode((destination / "index.json").read_bytes(), type=export_assets.BundleExport)
+        == report
+    )
     assert all((destination / name).is_relative_to(destination) for name in report.objects[0].files)
 
 
@@ -94,7 +93,9 @@ def test_missing_native_resource_does_not_prevent_exporting_later_objects(
 
     assert report.issues == [export_assets.ExportIssue("native", "missing.resS", -42)]
     assert (tmp_path / "asset_0/TextAsset/text.bytes").read_bytes() == b"exported"
-    assert msgspec.json.decode((tmp_path / "index.json").read_bytes(), type=export_assets.BundleExport) == report
+    assert (
+        msgspec.json.decode((tmp_path / "index.json").read_bytes(), type=export_assets.BundleExport) == report
+    )
 
 
 def test_partial_texture_array_keeps_successful_layers_in_the_index(
@@ -114,7 +115,9 @@ def test_partial_texture_array_keeps_successful_layers_in_the_index(
     with Image.open(tmp_path / image_path) as image:
         assert image.size == (2, 2)
     assert report.issues == [export_assets.ExportIssue("native", "Unsupported layer", -42)]
-    assert msgspec.json.decode((tmp_path / "index.json").read_bytes(), type=export_assets.BundleExport) == report
+    assert (
+        msgspec.json.decode((tmp_path / "index.json").read_bytes(), type=export_assets.BundleExport) == report
+    )
 
 
 def test_missing_input_bundle_is_reported_and_remaining_bundles_are_exported(

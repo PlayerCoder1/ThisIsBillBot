@@ -10,7 +10,9 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "AnkamaLauncherEmulato
 from src.controller.settings import SettingsService
 from ankama_launcher_emulator.web._client.mail_providers.smailpro import (
     SmailProMailProvider,
-    generate_random_mailbox_settings,
+    SmailProMailboxAttemptsExhausted,
+    SmailProSettings,
+    list_available_mailboxes,
 )
 from ankama_launcher_emulator.web.auth.identity import (
     DEFAULT_PASSWORD,
@@ -27,8 +29,16 @@ async def _register_one() -> bool:
     if api_key is None:
         raise RuntimeError("A Sonji API key must be configured to run a registration debug attempt")
 
+    remaining: list[SmailProSettings] = []
+    used_emails: set[str] = set()
+
     async def create_mail_provider() -> tuple[str, SmailProMailProvider]:
-        settings = await asyncio.to_thread(generate_random_mailbox_settings, api_key)
+        if not remaining:
+            remaining.extend(await asyncio.to_thread(list_available_mailboxes, api_key, used_emails))
+        if not remaining:
+            raise SmailProMailboxAttemptsExhausted("SmailPro returned no new available mailbox.")
+        settings = remaining.pop(0)
+        used_emails.add(settings.email)
         return settings.email, SmailProMailProvider(settings)
 
     async def replacement_options_factory(options: RegistrationOptions) -> RegistrationOptions:

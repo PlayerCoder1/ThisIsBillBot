@@ -1,5 +1,4 @@
 import logging
-import re
 from datetime import datetime, timezone
 from threading import RLock
 
@@ -22,9 +21,11 @@ from ankama_launcher_emulator.utils.atomic_file import (
     acquire_file_lock,
     atomic_write_text,
 )
+from ankama_launcher_emulator.utils.email_address import has_valid_email_format
 from ankama_launcher_emulator.web._client.mail_providers.smailpro import (
-    generate_random_mailbox_settings,
+    SmailProMailboxAttemptsExhausted,
     is_outlook_generation_disabled,
+    list_available_mailboxes,
 )
 
 logger = logging.getLogger(__name__)
@@ -60,7 +61,7 @@ class MailAccountController(metaclass=Singleton):
             return self._load().accounts
 
     def save_config(self, email: str, config: MailAccountConfig, *, create: bool = False) -> None:
-        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        if not has_valid_email_format(email):
             raise ValueError("Invalid email address.")
         if isinstance(config, ImapAccountConfig):
             if not config.host.strip() or not config.username.strip() or not config.password:
@@ -94,17 +95,21 @@ class MailAccountController(metaclass=Singleton):
             logger.warning("[Auth] Recorded bad-state email %s", email)
 
     def peek_next_available_email(self) -> str | None:
-        accounts = self._load().accounts
+        return self._next_available_email(self._load().accounts)
+
+    @staticmethod
+    def _next_available_email(accounts: dict[str, MailAccountEntry]) -> str | None:
         for email in sorted(accounts):
             entry = accounts[email]
+            if entry.bad_state or entry.is_used:
+                continue
             if (
                 isinstance(entry.config, SmailProAccountConfig)
                 and entry.config.kind == "outlook"
                 and is_outlook_generation_disabled()
             ):
                 continue
-            if not entry.bad_state and not entry.is_used:
-                return email
+            return email
         return None
 
     def mark_used(self, email: str) -> None:
@@ -164,16 +169,27 @@ class MailAccountController(metaclass=Singleton):
             self._save(accounts_file)
 
     def provision_smailpro_email(self, api_key: str) -> str:
-        settings = generate_random_mailbox_settings(api_key)
+        settings_batch = list_available_mailboxes(api_key, set(self._load().accounts))
         with self._acquire_file_lock():
             accounts_file = self._load()
-            accounts_file.accounts[settings.email] = MailAccountEntry(
-                config=SmailProAccountConfig(
-                    api_key=settings.api_key,
-                    email=settings.email,
-                    kind=settings.kind,
-                    timestamp=settings.timestamp,
+            known = {email.casefold() for email in accounts_file.accounts}
+            previous_count = len(accounts_file.accounts)
+            for settings in settings_batch:
+                key = settings.email.casefold()
+                if key in known:
+                    continue
+                accounts_file.accounts[settings.email] = MailAccountEntry(
+                    config=SmailProAccountConfig(
+                        api_key=settings.api_key,
+                        email=settings.email,
+                        kind=settings.kind,
+                        timestamp=settings.timestamp,
+                    )
                 )
-            )
-            self._save(accounts_file)
-        return settings.email
+                known.add(key)
+            if len(accounts_file.accounts) > previous_count:
+                self._save(accounts_file)
+            email = self._next_available_email(accounts_file.accounts)
+        if email is None:
+            raise SmailProMailboxAttemptsExhausted("SmailPro returned no new available mailbox.")
+        return email

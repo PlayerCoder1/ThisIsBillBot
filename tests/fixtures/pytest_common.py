@@ -19,10 +19,12 @@ from src.core.bot.lifecycle.scheduler import BotScheduler
 from src.core.events_manager import listener as event_listener
 from src.core.states.guild_chest_storage import GuildChestStorage
 from src.services.debug_recorder import DebugRecorder
+from src.services.user_activity import UserActivityService
 from tests.fixtures.accounts import make_account, make_runtime_bot
 from tests.fixtures.bot_runtime import make_behavior_coordinator, make_bot_scheduler
 from tests.fixtures.game_state import GameStateContext, make_game_state_ctx
 from tests.fixtures.storage import make_guild_chest_storage
+from utils.singleton import Singleton
 
 
 class _PreparedRequest(Protocol):
@@ -57,7 +59,16 @@ def _isolate_resource_paths(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
         "ankama_launcher_emulator.controller.paysafecard_purchase.PAYSAFECARD_PURCHASE_PATH",
         tmp_path / "paysafecard_purchase.local.json",
     )
-    monkeypatch.setattr("src.services.user_activity.USER_ACTIVITY_PATH", tmp_path / "user_activity.json")
+
+
+@pytest.fixture(autouse=True)
+def user_activity_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
+    path = tmp_path / "user_activity.json"
+    monkeypatch.setattr("src.services.user_activity.USER_ACTIVITY_PATH", path)
+    yield path
+    service = Singleton._instances.pop(UserActivityService, None)
+    if isinstance(service, UserActivityService):
+        service.close()
 
 
 @pytest.fixture(autouse=True)

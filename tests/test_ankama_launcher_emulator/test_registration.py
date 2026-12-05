@@ -348,6 +348,25 @@ class TestRegisterAccount(IsolatedAsyncioTestCase):
         self.assertIsNone(result)
         mail_account_controller.return_value.provision_smailpro_email.assert_not_called()
 
+    async def test_registration_skips_when_smailpro_attempts_are_exhausted(self) -> None:
+        message = "SmailPro returned no mailbox with a separated name."
+        with (
+            patch.object(registration_module.SettingsService, "sonji_api_key", return_value="api-key"),
+            patch.object(registration_module, "MailAccountController") as mail_account_controller,
+            patch.object(registration_module, "_register_email", new_callable=AsyncMock) as register_email,
+            self.assertLogs(registration_module.logger, level="WARNING") as logs,
+        ):
+            controller = mail_account_controller.return_value
+            controller.peek_next_available_email.return_value = None
+            controller.provision_smailpro_email.side_effect = (
+                registration_module.SmailProMailboxAttemptsExhausted(message)
+            )
+            result = await registration_module.register_next_available_email("profile")
+
+        self.assertIsNone(result)
+        register_email.assert_not_awaited()
+        self.assertIn(message, logs.output[0])
+
     async def test_batch_continues_with_gmail_after_outlook_provider_outage(self) -> None:
         outlook_failure = RegistrationResult(
             success=False,

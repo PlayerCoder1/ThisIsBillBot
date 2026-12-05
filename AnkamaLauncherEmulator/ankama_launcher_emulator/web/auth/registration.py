@@ -42,6 +42,7 @@ from ankama_launcher_emulator.web._client.mail_providers.config import (
     snapshot_confirmation_inbox,
 )
 from ankama_launcher_emulator.web._client.mail_providers.smailpro import (
+    SmailProMailboxAttemptsExhausted,
     is_outlook_token_refresh_failure,
 )
 from ankama_launcher_emulator.web.auth.identity import (
@@ -607,7 +608,7 @@ async def _register_email(
     async def replacement_options_factory(
         current_options: RegistrationOptions,
     ) -> RegistrationOptions | None:
-        replacement_email = _next_email_to_register()
+        replacement_email = await asyncio.to_thread(_next_email_to_register)
         if replacement_email is None:
             return None
         return replace(
@@ -648,13 +649,17 @@ def _next_email_to_register() -> str | None:
     api_key = SettingsService().sonji_api_key()
     if api_key is None:
         return None
-    return MailAccountController().provision_smailpro_email(api_key)
+    try:
+        return MailAccountController().provision_smailpro_email(api_key)
+    except SmailProMailboxAttemptsExhausted as error:
+        logger.warning("[Register] %s", error)
+        return None
 
 
 async def register_next_available_email(
     schedule_profile: str,
 ) -> RegistrationResult | None:
-    email = _next_email_to_register()
+    email = await asyncio.to_thread(_next_email_to_register)
     if email is None:
         return None
     result = await _register_email(email, schedule_profile)
@@ -670,7 +675,7 @@ def _first_schedule_profile_id() -> str:
 
 
 async def register_available_emails(schedule_profile: str):
-    while (email := _next_email_to_register()) is not None:
+    while (email := await asyncio.to_thread(_next_email_to_register)) is not None:
         result = await _register_email(email, schedule_profile)
         _finalize_registration_attempt(result.email, result)
         if result.success:

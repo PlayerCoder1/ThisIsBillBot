@@ -1,5 +1,4 @@
 import asyncio
-from contextlib import nullcontext
 from datetime import UTC, datetime
 from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import MagicMock, patch
@@ -18,10 +17,10 @@ from ankama_launcher_emulator.web._client.mail_providers import (
     smailpro as smailpro_module,
 )
 from ankama_launcher_emulator.web._client.mail_providers.smailpro import (
-    RandomMailboxKind,
     SmailProMailProvider,
+    SmailProMailboxListError,
     SmailProSettings,
-    generate_random_mailbox,
+    list_available_mailboxes,
 )
 
 
@@ -32,26 +31,100 @@ def _response(json_body: dict[str, object]) -> MagicMock:
     return response
 
 
-class TestGenerateRandomMailbox(TestCase):
-    def test_calls_dedicated_random_endpoint_for_each_kind(self) -> None:
-        cases: list[tuple[RandomMailboxKind, str]] = [
-            ("gmail", "/v1/temp_gmail/random"),
-            ("outlook", "/v1/temp_outlook/random"),
+class TestListMailboxes(TestCase):
+    def test_pages_past_known_and_incompatible_gmail_addresses_and_reads_outlook(self) -> None:
+        responses = [
+            _response(
+                {
+                    "data": [
+                        {"email": "Known.Name@gmail.com", "timestamp": 1},
+                        {"email": "unseparated@gmail.com", "timestamp": 2},
+                    ],
+                    "pagination": {"total_pages": 2},
+                }
+            ),
+            _response(
+                {
+                    "data": [{"email": "new.name@gmail.com", "timestamp": 3}],
+                    "pagination": {"total_pages": 2},
+                }
+            ),
+            _response(
+                {
+                    "data": [{"emails": ["one.name@outlook.com", "two.name@outlook.com"], "timestamp": 4}],
+                    "pagination": {"total_pages": 1},
+                }
+            ),
         ]
-        for kind, expected_path in cases:
-            with self.subTest(kind=kind):
-                response = _response(
-                    {"email": f"someone@{kind}.com", "timestamp": 1723680000, "type": "real"}
-                )
+        with (
+            patch.object(smailpro_module, "is_outlook_generation_disabled", return_value=False),
+            patch("requests.Session.get", side_effect=responses) as get,
+        ):
+            settings = list_available_mailboxes("api-key", {"known.name@gmail.com"})
 
-                with patch("requests.Session.get", return_value=response) as get:
-                    email, timestamp = generate_random_mailbox("api-key", kind)
+        self.assertEqual(
+            settings,
+            [
+                SmailProSettings("api-key", "new.name@gmail.com", "gmail", 3),
+                SmailProSettings("api-key", "one.name@outlook.com", "outlook", 4),
+                SmailProSettings("api-key", "two.name@outlook.com", "outlook", 4),
+            ],
+        )
+        self.assertEqual(
+            [call.args[0].rsplit("/", 2)[-2:] for call in get.call_args_list],
+            [
+                ["temp_gmail", "list"],
+                ["temp_gmail", "list"],
+                ["temp_outlook", "list"],
+            ],
+        )
+        self.assertEqual(
+            [call.kwargs["params"] for call in get.call_args_list],
+            [
+                {"type": "real", "page": 1, "limit": 100},
+                {"type": "real", "page": 2, "limit": 100},
+                {"type": "real", "page": 1, "limit": 10},
+            ],
+        )
 
-                self.assertEqual(email, f"someone@{kind}.com")
-                self.assertEqual(timestamp, 1723680000)
-                get.assert_called_once()
-                self.assertTrue(get.call_args.args[0].endswith(expected_path))
-                self.assertEqual(get.call_args.kwargs["params"], {"type": "real"})
+    def test_caps_pagination_and_skips_disabled_outlook(self) -> None:
+        response = _response({"data": [], "pagination": {"total_pages": 99}})
+        with (
+            patch.object(smailpro_module, "is_outlook_generation_disabled", return_value=True),
+            patch("requests.Session.get", return_value=response) as get,
+        ):
+            self.assertEqual(list_available_mailboxes("api-key", set()), [])
+
+        self.assertEqual(get.call_count, 3)
+        self.assertTrue(all(call.args[0].endswith("/temp_gmail/list") for call in get.call_args_list))
+
+    def test_keeps_gmail_when_outlook_fails(self) -> None:
+        response = _response(
+            {
+                "data": [{"email": "new.name@gmail.com", "timestamp": 3}],
+                "pagination": {"total_pages": 1},
+            }
+        )
+        with (
+            patch.object(smailpro_module, "is_outlook_generation_disabled", return_value=False),
+            patch(
+                "requests.Session.get",
+                side_effect=[
+                    response,
+                    smailpro_module.HaapiHttpError("unavailable", 503),
+                ],
+            ),
+        ):
+            settings = list_available_mailboxes("api-key", set())
+        self.assertEqual(settings, [SmailProSettings("api-key", "new.name@gmail.com", "gmail", 3)])
+
+    def test_reports_failure_when_neither_provider_returns_a_valid_page(self) -> None:
+        with (
+            patch.object(smailpro_module, "is_outlook_generation_disabled", return_value=False),
+            patch("requests.Session.get", return_value=_response({})),
+            self.assertRaises(SmailProMailboxListError),
+        ):
+            list_available_mailboxes("api-key", set())
 
     def test_outlook_token_refresh_failure_disables_outlook_for_one_day(self) -> None:
         provider = SmailProMailProvider(
@@ -75,15 +148,22 @@ class TestGenerateRandomMailbox(TestCase):
 
 
 class TestProvisionSmailProEmail(TestCase):
+    def test_keeps_manually_saved_smailpro_address_without_separator_available(self) -> None:
+        controller = MailAccountController()
+        email = "existingname@gmail.com"
+        controller.save_config(email, SmailProAccountConfig(api_key="api-key", email=email, timestamp=1), create=True)
+
+        self.assertEqual(controller.peek_next_available_email(), email)
+
     def test_skips_available_outlook_mailboxes_during_outage(self) -> None:
         accounts_file = MailAccountsFile.model_validate(
             {
                 "accounts": {
-                    "someone@outlook.com": {
+                    "some.one@outlook.com": {
                         "config": {
                             "provider": "smailpro",
                             "api_key": "api-key",
-                            "email": "someone@outlook.com",
+                            "email": "some.one@outlook.com",
                             "kind": "outlook",
                             "timestamp": 1723680000,
                         }
@@ -101,33 +181,33 @@ class TestProvisionSmailProEmail(TestCase):
 
         self.assertIsNone(email)
 
-    def test_provisions_the_selected_real_mailbox(self) -> None:
-        accounts_file = MailAccountsFile()
+    def test_saves_batch_and_reuses_it_without_overwriting_existing_entries(self) -> None:
         controller = MailAccountController()
-
         with (
+            patch.object(mail_account_module, "is_outlook_generation_disabled", return_value=False),
             patch.object(
                 mail_account_module,
-                "generate_random_mailbox_settings",
-                return_value=SmailProSettings(
-                    api_key="api-key",
-                    email="someone@outlook.com",
-                    kind="outlook",
-                    timestamp=1723680000,
-                ),
-            ) as generate_random_mailbox_settings,
-            patch.object(controller, "_acquire_file_lock", return_value=nullcontext()),
-            patch.object(controller, "_load", return_value=accounts_file),
-            patch.object(controller, "_save") as save,
+                "list_available_mailboxes",
+                return_value=[
+                    SmailProSettings("api-key", "Existing.Name@gmail.com", "gmail", 1),
+                    SmailProSettings("api-key", "first.name@gmail.com", "gmail", 2),
+                    SmailProSettings("api-key", "second.name@outlook.com", "outlook", 3),
+                ],
+            ) as list_mailboxes,
         ):
-            email = controller.provision_smailpro_email("api-key")
-
-        self.assertEqual(email, "someone@outlook.com")
-        generate_random_mailbox_settings.assert_called_once_with("api-key")
-        save.assert_called_once_with(accounts_file)
-        config = accounts_file.accounts[email].config
-        assert isinstance(config, SmailProAccountConfig)
-        self.assertEqual(config.kind, "outlook")
+            controller.mark_used("existing.name@gmail.com")
+            first = controller.provision_smailpro_email("api-key")
+            self.assertEqual(first, "first.name@gmail.com")
+            controller.mark_used(first)
+            second = controller.peek_next_available_email()
+            self.assertEqual(second, "second.name@outlook.com")
+            config = controller.get_config("second.name@outlook.com")
+            assert isinstance(config, SmailProAccountConfig)
+            self.assertEqual((config.kind, config.timestamp), ("outlook", 3))
+            entries = controller.get_all_entries()
+            self.assertTrue(entries["existing.name@gmail.com"].is_used)
+            self.assertEqual(len(entries), 3)
+        list_mailboxes.assert_called_once_with("api-key", {"existing.name@gmail.com"})
 
 
 class TestSmailProMailProviderWaitForCode(IsolatedAsyncioTestCase):
@@ -210,7 +290,9 @@ class TestSmailProMailProviderWaitForCode(IsolatedAsyncioTestCase):
             }
         )
         provider = SmailProMailProvider(
-            SmailProSettings(api_key="api-key", email="temp@outlook.com", kind="outlook", timestamp=1723680000)
+            SmailProSettings(
+                api_key="api-key", email="temp@outlook.com", kind="outlook", timestamp=1723680000
+            )
         )
 
         with patch(
